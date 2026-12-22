@@ -7,7 +7,7 @@ async function post(path,body){
   const r=await fetch(API+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)})
   if(!r.ok)throw new Error('連線失敗 '+r.status);return r.json()}
 const rpc=(f,b)=>post('/rest/v1/rpc/'+f,b)
-let lang='zh';const T=(k,n)=>{const v=UI[k][lang==='en'?1:0];return n===undefined?v:v(n)},ROLE={總會長:'National President',會長:'President',盟主:'Alliance Chair',主席:'Chair',議員:'Councilor'},
+let lang='zh';const T=(k,n)=>{const v=UI[k][lang==='en'?1:0];return n===undefined?v:v(n)},ROLE={總會長:'National President',會長:'President',盟主:'Alliance Chair',主席:'Chairperson',議員:'Councilor'},
 tr=s=>{if(lang!=='en'||!s)return s;const k=String(s).replace(/\s+/g,''),m=k.match(/^(.{2,4}?)(總會長|會長|盟主|主席|議員)$/);return EN[k]||EN[s]||(k.startsWith('典禮組安排彩排')?EN['典禮組安排彩排']:m?ROLE[m[2]]+' '+m[1]:s)}
 let ev={title:'',items:[]},skew=0,preview=null,canPreview=false,full=false,lastKey=''
 const tp=()=>new Date(Date.now()+skew+288e5),today=()=>tp().toISOString().slice(0,10)   // 一律用台北時間，並校正手機時鐘誤差
