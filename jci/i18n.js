@@ -7,7 +7,7 @@ const EN={
 '請就座，手機調整為靜音':'Please take your seat and silence your phone','歷屆前會長、國內外友會代表及姐妹會會長':'Past presidents, friendship and sister chapter representatives','樂團表演':'Live band','謝謝您的蒞臨':'We hope you enjoyed the evening',
 '台北青商第70、71屆會長交接暨宣誓就職典禮':'JCI Taipei: The 71st President Handover Ceremony','大直典華 6F 花田好事廳':'大直典華 6F, Taipei'}
 const UI={
-now:['現在時間 ','Now '],try:['試看時間 ','Preview time '],load:['載入中','Loading'],before:['活動尚未開始','Not started yet'],until:['距離開放進場還有','Doors open in'],units:[['天','時','分','秒'],['days','hrs','min','sec']],after:['活動已結束','The event has ended'],doors:[' 開放進場',' doors open'],soon:['即將開始','Starting soon'],
+now:['現在時間 ','Now '],try:['試看時間 ','Preview time '],load:['載入中','Loading'],before:['活動尚未開始','Not started yet'],until:['距離典禮開始還有','The ceremony begins in'],begins:[' 典禮開始',' ceremony begins'],nowis:['現在：','Now: '],units:[['天','時','分','秒'],['days','hrs','min','sec']],after:['活動已結束','The event has ended'],doors:[' 開放進場',' doors open'],soon:['即將開始','Starting soon'],
 in:[n=>'還有 '+n+' 分鐘',n=>'Starts in '+n+' min'],left:[n=>'這一段還有 '+n+' 分鐘',n=>n+' min left in this part'],next:['下一個：','Next: '],orig:['原定 ','Originally '],
 live:['即時同步中','Live'],weak:['網路不穩，先照最後收到的流程顯示','Weak connection. Showing the last schedule received'],
 seatH:['我坐哪一桌？','Find my table'],nameP:['輸入完整姓名或分會','Full name or chapter'],find:['查桌次','Find'],seat0:['輸入姓名或分會名稱，桌號會顯示在這裡','Your table number will appear here'],none:['查不到這個姓名','Name not found'],noneS:['請輸入完整姓名，或改輸入分會名稱（例如：高雄），也可以洽報到處','Please enter your full name or chapter name, or ask at the registration desk'],front:['↑ 前方','↑ Front'],head:['主桌','Head'],err:['連線不穩，請再按一次','Connection problem. Please try again'],unset:['未排桌','No table yet'],
