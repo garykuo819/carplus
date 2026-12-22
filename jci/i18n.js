@@ -9,7 +9,7 @@ const EN={
 '台北青商第70、71屆會長交接暨宣誓就職典禮':'JCI Taipei: The 71st President Handover Ceremony','大直典華 6F 花田好事廳':'大直典華 6F, Taipei'}
 const UI={
 now:['現在時間 ','Now '],try:['試看時間 ','Preview time '],load:['載入中','Loading'],before:['活動尚未開始','Not started yet'],until:['距離典禮開始還有','The ceremony begins in'],begins:[' 典禮開始',' ceremony begins'],nowis:['現在：','Now: '],units:[['天','時','分','秒'],['days','hrs','min','sec']],after:['活動已結束','The event has ended'],doors:[' 開放進場',' doors open'],soon:['即將開始','Starting soon'],
-in:[n=>'還有 '+n+' 分鐘',n=>'Starts in '+n+' min'],left:[n=>'這一段還有 '+n+' 分鐘',n=>n+' min left in this part'],next:['下一個：','Next: '],orig:['原定 ','Originally '],
+in:[n=>'還有 '+n+' 分鐘',n=>'Starts in '+n+' min'],left:[n=>'這一段還有 '+n+' 分鐘',n=>n+' min left in this part'],hold:['即將進入下一段','Next part coming up'],hold0:['典禮即將開始','The ceremony is about to begin'],next:['下一個：','Next: '],orig:['原定 ','Originally '],
 live:['即時同步中','Live'],weak:['網路不穩，先照最後收到的流程顯示','Weak connection. Showing the last schedule received'],
 seatH:['我坐哪一桌？','Find my table'],nameP:['輸入完整姓名或分會','Full name or chapter'],find:['查桌次','Find'],seat0:['輸入姓名或分會名稱，桌號會顯示在這裡','Your table number will appear here'],none:['查不到這個姓名','Name not found'],noneS:['請輸入完整姓名，或改輸入分會名稱（例如：高雄），也可以洽報到處','Please enter your full name or chapter name, or ask at the registration desk'],final:['桌次與貴賓名稱仍在調整，最後以現場簽到表為準。','Seating and guest names are still being updated. The sign-in sheet at the venue is final.'],front:['↑ 前方','↑ Front'],head:['主桌','Head'],err:['連線不穩，請再按一次','Connection problem. Please try again'],unset:['未排桌','No table yet'],
 list:['今日流程','Program'],all:['看完整流程','Full program'],few:['只看目前前後','Show less'],pv:['試看版，拉一拉看當天不同時間：','Preview. Drag to see another time on the day: '],back:['回到現在時間','Back to now'],

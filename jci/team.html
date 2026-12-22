@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>活動團隊控台</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"><link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"><link rel="stylesheet" href="style.css?v=20">
 <style>
 #gate{max-width:440px;margin:12vh auto;padding:20px;display:grid;gap:14px}
 nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}nav .w{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-block:8px}
@@ -40,7 +40,8 @@ body.view .ed{display:none!important}body.view nav .w{grid-template-columns:repe
 <section id="live">
 <div><h2>現在這段</h2><div id="cur" class="acts"></div></div><div><h2>下一段先準備</h2><div id="nxt" class="acts"></div></div>
 <div><h2>接下來要上台的人</h2><div id="soon" class="jobs"></div></div>
-<div class="ed"><h2>調整時間</h2><p class="mute">平常會自己照時間走，提早或延誤時才按。按了之後，所有來賓的畫面都會跟著改。</p><div class="ctl"><button class="go" id="b-next">提早進下一段</button><button id="b-5">這段延 5 分鐘</button><button id="b-10">這段延 10 分鐘</button><button id="b-back">上一段還沒完</button><button id="b-undo">復原上一步</button><button id="b-orig">回到原定時間</button></div></div>
+<div class="ed"><h2>PPT 換段</h2><p class="mute" id="fnote"></p><div class="ctl"><button class="go" id="f-next"></button><button id="f-prev">退回上一段</button><button id="f-sw"></button></div><details><summary>直接跳到某一段</summary><div class="chips" id="f-all"></div></details></div>
+<div class="ed"><h2>調整時間</h2><p class="mute">要把後面的時間往後延時才按。按了之後，所有來賓的畫面都會跟著改。</p><div class="ctl"><button class="go" id="b-next">提早進下一段</button><button id="b-5">這段延 5 分鐘</button><button id="b-10">這段延 10 分鐘</button><button id="b-back">上一段還沒完</button><button id="b-undo">復原上一步</button><button id="b-orig">回到原定時間</button></div></div>
 <div class="ed"><h2>試算表同步</h2><p class="mute" id="synced"></p><p class="mute" id="slock">流程時間固定用 PDF 版，不會被試算表改掉。司儀稿和細流每半小時自動抓試算表的最新內容。</p><div class="acts"><button id="s-cue">馬上更新司儀稿</button><button id="s-all" hidden>流程時間也重抓</button></div></div>
 <div class="acts ed"><button id="out">登出這支手機</button></div>
 </section>
@@ -48,7 +49,7 @@ body.view .ed{display:none!important}body.view nav .w{grid-template-columns:repe
 <section id="seats" hidden><details class="tabs"><summary><span class="tt">桌次檔全部分頁</span></summary><p class="mute" id="ssrc">只供查看，這裡不會影響來賓查到的桌次。</p><div class="chips" id="stabs"></div><div class="acts"><input id="shq" placeholder="在全部分頁裡找人" aria-label="搜尋分頁" style="flex:1"></div><div id="sheet"></div></details><div><h2>來賓桌次 <span id="cnt" class="mute"></span></h2><label for="bulk" class="mute">從 Excel 整批複製貼上：姓名、桌次、單位（單位可省略）。名單上已有的人會更新桌次。</label><textarea id="bulk" placeholder="林範例　3　台北分會"></textarea><div class="acts"><button class="go" id="b-bulk">加入名單</button></div><div class="acts"><input id="gq" placeholder="找人換桌：輸入姓名、桌次或單位" aria-label="搜尋名單" style="flex:1"></div><div id="guests"></div></div></section>
 <section id="people" hidden><div><h2>來賓登記 <span id="pc" class="mute"></span></h2><p class="mute">來賓自己登記的名單。勾選願意收訊息的人才寄後續活動通知。</p><div class="acts"><button class="go" id="p-copy">複製整份，貼到 Excel</button><button id="p-csv">下載名單檔</button><button id="p-re">重新整理</button></div><div class="acts"><input id="pq" placeholder="搜尋姓名、單位、聯絡方式" aria-label="搜尋登記名單" style="flex:1"></div><div id="plist"></div></div></section>
 </main></div><p id="msg" role="status" hidden></p>
-<script src="i18n.js?v=19"></script><script src="team-en.js?v=19"></script><script src="core.js?v=19"></script>
+<script src="i18n.js?v=20"></script><script src="team-en.js?v=20"></script><script src="core.js?v=20"></script>
 <script>
 {
 canPreview=true;lang=mem.get('jci-lang')||'zh'
@@ -87,19 +88,31 @@ const twice=(b,t,f)=>{const o=b.textContent;let on=0;b.onclick=()=>{if(!on){on=1
 twice($('s-all'),'會蓋掉現場調整，再按一次',()=>sync('all'))
 
 async function change(f,isUndo){
-  if(writing)return;const old=structuredClone(ev.items);writing=1;f();tick()
+  if(writing)return;const old=structuredClone({items:ev.items,cur:ev.cur,follow:ev.follow});writing=1;f();tick()
   try{const r=await rpc('team_save',{code,base:v,p_d:ev})
     if(!r.ok){writing=0;return lock('通行碼不對，請再試一次')}
     if(r.saved){v=r.v;if(!isUndo)undo.push(old);say('已更新，來賓畫面幾秒內會同步')}
-    else{ev.items=old;v=0;undo=[];say('剛剛有其他夥伴先調整了，已換成最新時間，請再看一次')}
-  }catch{ev.items=old;v=0;say('網路不穩，沒有更新成功，請再按一次')}
+    else{Object.assign(ev,old);v=0;undo=[];say('剛剛有其他夥伴先調整了，已換成最新時間，請再看一次')}
+  }catch{Object.assign(ev,old);v=0;say('網路不穩，沒有更新成功，請再按一次')}
   writing=0;tick();pull()}
-const shift=(from,by)=>its().forEach((x,k)=>{if(k>=from)x.s=Math.round(x.s+by)})
+const shift=(from,by)=>{ev.items=its().map((x,k)=>k>=from?{...x,s:Math.round(x.s+by)}:x)}
+// PPT 播到第 k 段：這段從現在開始，後面照原定長度往後排，跳過的段落算已結束
+function go(k){const a=its(),n=Math.floor(now());if(!a[k])return;change(()=>{ev.items=a.map((x,j)=>({...x,s:j<k?Math.min(x.s,n):n+x.o-a[k].o}));ev.cur=a[k].id})}
+$('f-next').onclick=()=>go(pos()[1]+1);$('f-prev').onclick=()=>go(pos()[1]-1)
+let swOn=0
+$('f-sw').onclick=()=>{if(!swOn){swOn=1;$('f-sw').textContent='再按一次就切換';setTimeout(()=>{swOn=0;fKey='';tick()},4000);return}swOn=0;fKey='';change(()=>{const[a,i]=pos();ev.items=a;ev.cur=a[Math.max(i,0)].id;ev.follow=!ev.follow})}
+let fKey=''
+function drawFollow(a,i,away){const f=!!ev.follow,off=away||!code,q=a[i+1];$('f-next').disabled=off||!f||!q;$('f-prev').disabled=off||!f||i<1;$('f-sw').disabled=off
+  for(const b of['b-next','b-back','b-orig'])$(b).hidden=f
+  const k=JSON.stringify([f,off,i,a.map(x=>x.id),lang]);if(k===fKey)return;fKey=k
+  $('fnote').textContent=f?'看板跟著 PPT 走：PPT 換到哪一段，這裡就按到哪一段。沒按之前，所有人的畫面都會停在現在這段。':'目前照時間自動走，沒有跟 PPT。'
+  $('f-next').textContent=q?'PPT 進下一段：'+tr(q.t):'已經是最後一段';$('f-sw').textContent=f?'改成照時間自動走':'改成跟著 PPT 走'
+  $('f-all').replaceChildren(...a.map((x,j)=>{const b=mk('button',{type:'button',textContent:tr(x.t)+(x.n&&/致詞$/.test(x.t)?'－'+x.n:''),disabled:off||!f,onclick:()=>go(j)});b.setAttribute('aria-pressed',j===i);return b}))}
 $('b-next').onclick=()=>{const[a,i,n]=pos();change(()=>shift(i+1,Math.floor(n)-a[i+1].s))}
 for(const m of[5,10])$('b-'+m).onclick=()=>{const[,i]=pos();change(()=>shift(i+1,m))}
 $('b-back').onclick=()=>{const[a,i,n]=pos();change(()=>shift(i,Math.floor(n)+5-a[i].s))}
 $('b-orig').onclick=()=>change(()=>ev.items.forEach(x=>x.s=x.o))
-$('b-undo').onclick=()=>{const u=undo.pop();if(u)change(()=>ev.items=u,true)}
+$('b-undo').onclick=()=>{const u=undo.pop();if(u)change(()=>Object.assign(ev,u),true)}
 
 function hi(t){if(!me)return[t];const o=[];t.split(me).forEach((s,k)=>{if(k)o.push(mk('mark',{textContent:me}));o.push(s)});return o}
 // 從試算表的「名字-工作」拆出誰要做什麼，並分類
@@ -121,7 +134,7 @@ function line(){const by=Object.fromEntries(cues.map(c=>[c.id,c]));return[...cue
 function join(x,by){const c={id:x.id};for(const id of[x.id,x.with]){const b=by[id];if(b)for(const k of[...Object.keys(L),'help','prop'])if(b[k])c[k]=c[k]?c[k]+'\n'+b[k]:b[k]}
   c.t=lang==='en'?tr(x.t):x.t+(/^.{2,4}(會長|盟主|主席|議員)$/.test(x.n||'')?'－'+x.n:'');return c}
 let curId=''
-window.onTick=(a,i,n,away)=>{
+window.onTick=(a,i,n,away)=>{drawFollow(a,i,away)
   const end=a.length-1,off=away||!code;$('b-next').disabled=off||i>=end;$('b-5').disabled=$('b-10').disabled=off||i<0||i>=end;$('b-back').disabled=off||i<1;$('b-orig').disabled=off;$('b-undo').disabled=off||!undo.length
   const l=line();let k=-1;if(!away)l.forEach((x,j)=>{if(x.s<=n)k=j})
   const key=[k,cv,me,JSON.stringify(l.slice(Math.max(k,0),k+2))].join();if(key===cueKey)return;cueKey=key
