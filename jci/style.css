@@ -28,7 +28,7 @@ ol{list-style:none;padding:0;margin:14px 0 0}
 
 /* 主視覺：深藍綠配金色，跟典禮簡報一致 */
 header{background:radial-gradient(120% 90% at 100% 0,#0f5563 0,#07323f 45%,#031a22 100%);border-bottom:3px solid #d9a566}
-#now{background:linear-gradient(100deg,#fbe3bd,#e3ad6e 60%,#f8dcb0);-webkit-background-clip:text;background-clip:text;color:transparent}
+#now{padding-bottom:.14em;margin-bottom:0;background:linear-gradient(100deg,#fbe3bd,#e3ad6e 60%,#f8dcb0);-webkit-background-clip:text;background-clip:text;color:transparent}
 .bar{background:#ffffff26}.bar i{background:linear-gradient(90deg,#d9a566,#fbe3bd)}
 .go,#list li.on,details.on summary{background:linear-gradient(100deg,#f6d6a6,#dda668);color:#2b1700;border-color:#dda668}
 #try{background:#0b3642;color:#f6eee0;border-bottom:1px solid var(--line)}#try button{background:transparent;color:#f6eee0;border-color:#d9a566}#try input,.ck input{accent-color:#e3ad6e!important}
