@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>活動團隊控台</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"><link rel="stylesheet" href="style.css">
+<style>
+#gate{max-width:440px;margin:12vh auto;padding:20px;display:grid;gap:14px}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}nav .w{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-block:8px}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#now{font-size:clamp(32px,8vw,64px)}main{padding-top:22px}section{display:grid;gap:28px}
+.cue{background:var(--soft);border-radius:12px;padding:18px}.cue h3{font-size:22px;font-weight:900;line-height:1.3}
+.cue dt{font-size:14px;font-weight:700;color:var(--hot);margin-top:12px}.cue dd{margin:2px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+.cue dl{margin:0}.cue .say{font-size:19px;line-height:1.7}mark{background:var(--gold);color:#3a1200;border-radius:3px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:12px}.ctl button{min-height:60px;font-size:18px}
+details{border-bottom:1px solid var(--line)}summary{padding:12px 4px;cursor:pointer;font-weight:700}details.on summary{background:var(--red);color:#fff;border-radius:8px;padding-inline:12px}details .cue{margin:4px 0 14px}
+.row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1.2fr) auto;gap:8px;margin-top:8px}.row button{padding-inline:8px}
+#bulk{width:100%;min-height:120px;margin-top:8px}
+#msg{position:fixed;bottom:16px;left:16px;right:16px;max-width:600px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:8px;z-index:3}
+</style></head><body>
+<form id="gate" hidden><h2>活動團隊控台</h2><label for="code">輸入團隊通行碼</label><input id="code" autocapitalize="none" autocomplete="off" spellcheck="false"><button class="go">進入</button><p id="bad" role="alert" class="mute"></p></form>
+<div id="app" hidden>
+<header><div class="w"><h1 id="title"></h1><p id="clock"></p><p id="now"></p><p id="note"></p><div class="bar"><i id="bar"></i></div><p id="left"></p><p id="next"></p><p id="sync" role="status"></p></div></header>
+<div id="try" hidden><div class="w"><span>彩排用，活動當天自動消失。拉一拉看不同時間：<b id="tryt"></b></span><input id="slide" type="range" aria-label="試看時間"><button id="real">回到現在時間</button></div></div>
+<nav><div class="w"><button data-t="live" aria-pressed="true">現場</button><button data-t="cues" aria-pressed="false">全部細流</button><button data-t="seats" aria-pressed="false">桌次</button></div></nav>
+<main class="w">
+<section id="live">
+<div><h2>現在這段</h2><div id="cur" class="acts"></div></div><div><h2>下一段先準備</h2><div id="nxt" class="acts"></div></div>
+<div><h2>調整時間</h2><p class="mute">平常會自己照時間走，提早或延誤時才按。按了之後，所有來賓的畫面都會跟著改。</p><div class="ctl"><button class="go" id="b-next">提早進下一段</button><button id="b-5">這段延 5 分鐘</button><button id="b-10">這段延 10 分鐘</button><button id="b-back">上一段還沒完</button><button id="b-undo">復原上一步</button><button id="b-orig">回到原定時間</button></div></div>
+<div><h2>試算表同步</h2><p class="mute" id="synced"></p><p class="mute">活動前一天為止，打開這頁會自動抓試算表的最新內容。活動當天只自動更新司儀稿和細流，不動時間。</p><div class="acts"><button id="s-cue">馬上更新司儀稿</button><button id="s-all">流程時間也重抓</button></div></div>
+<div class="acts"><button id="out">登出這支手機</button></div>
+</section>
+<section id="cues" hidden><div><h2>全部細流</h2><div class="acts"><input id="me" placeholder="輸入你的名字，標出你的工作" aria-label="標出名字" style="flex:1"></div><p id="hits" class="mute"></p><div id="all-cues"></div></div></section>
+<section id="seats" hidden><div><h2>來賓桌次 <span id="cnt" class="mute"></span></h2><label for="bulk" class="mute">從 Excel 整批複製貼上：姓名、桌次、單位（單位可省略）。名單上已有的人會更新桌次。</label><textarea id="bulk" placeholder="林範例　3　台北分會"></textarea><div class="acts"><button class="go" id="b-bulk">加入名單</button><button id="b-clear">清空整份名單</button></div><div class="acts"><input id="gq" placeholder="找人換桌：輸入姓名、桌次或單位" aria-label="搜尋名單" style="flex:1"></div><div id="guests"></div></div></section>
+</main></div><p id="msg" role="status" hidden></p>
+<script src="core.js"></script>
+<script>
+{
+canPreview=true
+let code=mem.get('jci-code')||'',v=0,cv=0,sv=0,cues=[],seats=[],undo=[],busy=false,writing=0,timer,mt,cueKey='',me=mem.get('jci-me')||''
+const L={script:'司儀稿／注意事項',edit:'增刪修改',help:'禮賓、舞台助理',prop:'道具與提醒',sound:'音控',light:'燈光',reg:'註冊',venue:'場佈',move:'機動'}
+const norm=s=>String(s||'').replace(/\s/g,'').toLowerCase()
+const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,5000)}
+function lock(m){clearInterval(timer);timer=0;code='';mem.del('jci-code');v=cv=sv=0;$('app').hidden=true;$('gate').hidden=false;$('bad').textContent=m||''}
+async function pull(){
+  if(busy||writing||document.hidden||!code)return true;busy=true
+  try{const r=await rpc('team_load',{code,p_v:v,p_cv:cv,p_sv:sv});if(writing)return true
+    if(!r.ok){lock('通行碼不對，請再試一次');return false}
+    skew=r.now-Date.now();v=r.v;if(r.d)ev=r.d
+    if(r.cues){cv=r.cv;cues=r.cues;cueKey='';drawCues()}if(r.seats){sv=r.sv;seats=r.seats;drawSeats()}
+    $('synced').textContent=r.synced?'上次更新：'+new Date(r.synced).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}):'還沒更新過'
+    $('sync').textContent='即時同步中';return true
+  }catch{$('sync').textContent='網路不穩，先照最後收到的流程顯示';return null}
+  finally{busy=false;if(code)tick()}}
+async function enter(){
+  const ok=await pull();if(ok===false)return
+  if(ok===null&&!v){$('gate').hidden=false;$('bad').textContent='連線不穩，請再按一次';return}
+  mem.set('jci-code',code);$('gate').hidden=true;$('app').hidden=false
+  if(!timer)timer=setInterval(pull,5000);sync('auto')}
+$('gate').onsubmit=e=>{e.preventDefault();code=norm($('code').value);if(code)enter()}
+$('out').onclick=()=>lock('已登出')
+async function sync(mode){
+  if(mode!=='auto')say('正在抓試算表…')
+  try{const r=await post('/functions/v1/sync',{code,mode});if(!r.ok)return lock('通行碼不對，請再試一次')
+    if(r.error)say(r.error);else if(!r.skipped){undo=r.all?[]:undo;await pull();if(mode!=='auto')say(r.all?'流程時間和司儀稿都更新了':'司儀稿和細流更新了')}
+  }catch(e){if(mode!=='auto')say('沒有更新成功，請再按一次')}}
+$('s-cue').onclick=()=>sync('cues')
+const twice=(b,t,f)=>{const o=b.textContent;let on=0;b.onclick=()=>{if(!on){on=1;b.textContent=t;setTimeout(()=>{on=0;b.textContent=o},4000)}else{on=0;b.textContent=o;f()}}}
+twice($('s-all'),'會蓋掉現場調整，再按一次',()=>sync('all'))
+
+async function change(f,isUndo){
+  if(writing)return;const old=structuredClone(ev.items);writing=1;f();tick()
+  try{const r=await rpc('team_save',{code,base:v,p_d:ev})
+    if(!r.ok){writing=0;return lock('通行碼不對，請再試一次')}
+    if(r.saved){v=r.v;if(!isUndo)undo.push(old);say('已更新，來賓畫面幾秒內會同步')}
+    else{ev.items=old;v=0;undo=[];say('剛剛有其他夥伴先調整了，已換成最新時間，請再看一次')}
+  }catch{ev.items=old;v=0;say('網路不穩，沒有更新成功，請再按一次')}
+  writing=0;tick();pull()}
+const shift=(from,by)=>its().forEach((x,k)=>{if(k>=from)x.s=Math.round(x.s+by)})
+$('b-next').onclick=()=>{const[a,i,n]=pos();change(()=>shift(i+1,Math.floor(n)-a[i+1].s))}
+for(const m of[5,10])$('b-'+m).onclick=()=>{const[,i]=pos();change(()=>shift(i+1,m))}
+$('b-back').onclick=()=>{const[a,i,n]=pos();change(()=>shift(i,Math.floor(n)+5-a[i].s))}
+$('b-orig').onclick=()=>change(()=>ev.items.forEach(x=>x.s=x.o))
+$('b-undo').onclick=()=>{const u=undo.pop();if(u)change(()=>ev.items=u,true)}
+
+function hi(t){if(!me)return[t];const o=[];t.split(me).forEach((s,k)=>{if(k)o.push(mk('mark',{textContent:me}));o.push(s)});return o}
+function card(c){const dl=mk('dl');for(const k in L)if(c[k])dl.append(mk('dt',{textContent:L[k]}),mk('dd',{className:k==='script'?'say':''},...hi(c[k])));if(!dl.children.length)dl.append(mk('dd',{className:'mute',textContent:'沒有特別註記'}));return dl}
+const box=(c,t)=>c?mk('div',{className:'cue',style:'width:100%'},mk('h3',{textContent:t+' '+c.t}),card(c)):mk('p',{className:'mute',textContent:'沒有資料'})
+// 細流依目前（可能調整過）的時間排，17:30 前的準備工作也算進來
+function line(){const by=Object.fromEntries(cues.map(c=>[c.id,c]));return[...cues.filter(c=>c.id[0]==='p'&&!c.id.startsWith('p0')).map(c=>({s:c.s,c})),...its().filter(x=>x.id!=='open').map(x=>({s:x.s,c:by[x.id]?{...by[x.id],t:by[x.id].t||x.t}:{id:x.id,t:x.t}}))].sort((a,b)=>a.s-b.s)}
+let curId=''
+window.onTick=(a,i,n,away)=>{
+  const end=a.length-1,off=away||!code;$('b-next').disabled=off||i>=end;$('b-5').disabled=$('b-10').disabled=off||i<0||i>=end;$('b-back').disabled=off||i<1;$('b-orig').disabled=off;$('b-undo').disabled=off||!undo.length
+  const l=line();let k=-1;if(!away)l.forEach((x,j)=>{if(x.s<=n)k=j})
+  const key=[k,cv,me,JSON.stringify(l.slice(Math.max(k,0),k+2))].join();if(key===cueKey)return;cueKey=key
+  $('cur').replaceChildren(k<0?mk('p',{className:'mute',textContent:'還沒開始'}):box(l[k].c,hm(l[k].s)));$('nxt').replaceChildren(l[k+1]?box(l[k+1].c,hm(l[k+1].s)):mk('p',{className:'mute',textContent:'沒有下一段了'}))
+  curId=k<0?'':l[k].c.id;drawCues()}
+function drawCues(){
+  const open=new Set([...$('all-cues').querySelectorAll('details[open]')].map(d=>d.dataset.id)),l=line();let h=0
+  $('all-cues').replaceChildren(...l.map(({s,c})=>{const hit=me&&Object.keys(L).some(k=>c[k]?.includes(me));if(hit)h++;const d=mk('details',{open:open.has(c.id),className:c.id===curId?'on':''},mk('summary',{textContent:hm(s)+' '+c.t+(hit?'　★':'')}),mk('div',{className:'cue'},card(c)));d.dataset.id=c.id;return d}))
+  $('hits').textContent=me?'有 '+h+' 段提到「'+me+'」，標了 ★':'點任何一段可以展開'}
+$('me').value=me;$('me').oninput=()=>{me=$('me').value.trim();mem.set('jci-me',me);cueKey='';drawCues();tick()}
+
+async function seatOp(op,rows){try{const r=await rpc('team_seats',{code,op,p_rows:rows});if(!r.ok)return lock('通行碼不對，請再試一次');say('名單已更新');if(document.activeElement?.closest?.('#guests'))document.activeElement.blur();await pull();return true}catch{say('網路不穩，沒有存成功，請再試一次');sv=0}}
+function drawSeats(force){
+  $('cnt').textContent='共 '+seats.length+' 位';if(!force&&$('guests').contains(document.activeElement))return
+  const q=norm($('gq').value),hit=seats.filter(g=>!q||norm(g.n+g.t+g.g).includes(q)).sort((a,b)=>a.t.localeCompare(b.t,'zh-Hant',{numeric:true}))
+  $('guests').replaceChildren(...hit.slice(0,100).map(g=>{const f=(k,l)=>{const e=mk('input',{value:g[k],placeholder:l});e.setAttribute('aria-label',l);e.onchange=()=>{g[k]=e.value.trim();seatOp('set',[g])};return e}
+    const b=mk('button',{textContent:'刪除'});twice(b,'確定？',()=>seatOp('del',[g]));return mk('div',{className:'row'},f('n','姓名'),f('t','桌次'),f('g','單位'),b)}))
+  if(hit.length>100)$('guests').append(mk('p',{className:'mute',textContent:'只列出前 100 位，請用搜尋找人'}))}
+$('gq').oninput=()=>drawSeats(true)
+$('b-bulk').onclick=async()=>{const rows=[];let bad=0
+  for(const x of $('bulk').value.split('\n')){if(!x.trim())continue;const c=(/[\t,，]/.test(x)?x.split(/[\t,，]/):x.trim().split(/\s+/)).map(s=>s.trim());if(c[0]==='姓名')continue;if(!c[0]||!c[1]){bad++;continue}rows.push({n:c[0],t:c[1].replace(/^第?\s*(\d+)\s*桌$/,'$1'),g:c[2]||''})}
+  if(!rows.length)return say('沒有讀到資料，每行要有姓名和桌次');if(rows.length>1500)return say('一次最多 1500 位，請分批貼上')
+  if(await seatOp('add',rows)){$('bulk').value='';say('已處理 '+rows.length+' 位'+(bad?'，另有 '+bad+' 行缺姓名或桌次，沒有加入':''))}}
+twice($('b-clear'),'再按一次就清空',()=>seatOp('clear',[]))
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));for(const s of['live','cues','seats'])$(s).hidden=s!==b.dataset.t})
+document.addEventListener('visibilitychange',pull);setInterval(()=>{if(!$('app').hidden)tick()},1000)
+if(code)enter();else $('gate').hidden=false
+}
+</script></body></html>

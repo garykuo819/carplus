@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>活動即時看板</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"><link rel="stylesheet" href="style.css">
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px}
+#find{display:flex;gap:8px;margin:14px 0}#find input{flex:1}
+#seat{background:var(--soft);border-radius:12px;padding:20px;min-height:170px;display:grid;align-content:center;text-align:center}
+#seat .big{font-size:68px;font-weight:900;line-height:1.15;color:var(--hot);overflow-wrap:anywhere}#seat hr{width:100%;border:0;border-top:1px solid var(--line)}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div class="w"><h1 id="title"></h1><p id="clock"></p><p id="now"></p><p id="note"></p><div class="bar"><i id="bar"></i></div><p id="left"></p><p id="next"></p><p id="sync" role="status"></p></div></header>
+<div id="try" hidden><div class="w"><span>預覽模式，拉一拉看不同時間：<b id="tryt"></b></span><input id="slide" type="range" aria-label="試看時間"><button id="real">回到現在時間</button></div></div>
+<main class="w">
+<section><h2>我坐哪一桌？</h2><form id="find"><input id="q" autocomplete="name" placeholder="輸入完整姓名" aria-label="姓名"><button class="go">查桌次</button></form><div id="seat" aria-live="polite"><span class="mute">輸入姓名後，桌號會顯示在這裡</span></div></section>
+<section><h2>今日流程</h2><ol id="list"></ol><div class="acts"><button id="all" aria-expanded="false">看完整流程</button></div></section>
+</main>
+<script src="core.js"></script>
+<script>
+{
+canPreview=location.hash==='#preview'
+let v=0,busy=false,asked=''
+try{const c=JSON.parse(mem.get('jci-ev'));if(c)ev=c}catch{}
+async function pull(){
+  if(busy||document.hidden)return;busy=true
+  try{const r=await rpc('pub_event',{p_v:v});skew=r.now-Date.now();v=r.v;if(r.d){ev=r.d;mem.set('jci-ev',JSON.stringify(ev))}$('sync').textContent='即時同步中'}
+  catch{$('sync').textContent='網路不穩，先照最後收到的流程顯示'}
+  busy=false;tick()}
+async function seat(){
+  const o=[];let h
+  try{h=await rpc('find_seat',{q:asked})}catch{$('seat').replaceChildren(mk('b',{textContent:'連線不穩，請再按一次'}));return}
+  if(!h.length)o.push(mk('b',{textContent:'查不到這個姓名'}),mk('span',{className:'mute',textContent:'請輸入完整姓名，或洽報到處'}))
+  h.forEach((g,k)=>{if(k)o.push(mk('hr'));o.push(mk('span',{textContent:g.n+(g.g?'｜'+g.g:'')}),mk('span',{className:'big',textContent:/^\d+$/.test(g.t)?'第 '+g.t+' 桌':g.t||'未排桌'}))})
+  $('seat').replaceChildren(...o)}
+$('find').onsubmit=e=>{e.preventDefault();asked=$('q').value.trim();if(asked)seat()}
+document.addEventListener('visibilitychange',pull);setInterval(tick,1000);setInterval(pull,5000);tick();pull()
+}
+</script></body></html>
