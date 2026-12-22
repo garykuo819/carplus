@@ -7,6 +7,8 @@ async function post(path,body){
   const r=await fetch(API+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)})
   if(!r.ok)throw new Error('連線失敗 '+r.status);return r.json()}
 const rpc=(f,b)=>post('/rest/v1/rpc/'+f,b)
+let lang='zh';const T=(k,n)=>{const v=UI[k][lang==='en'?1:0];return n===undefined?v:v(n)},ROLE={總會長:'National President',會長:'President',盟主:'Alliance Chair',主席:'Chair',議員:'Councilor'},
+tr=s=>{if(lang!=='en'||!s)return s;const k=String(s).replace(/\s+/g,''),m=k.match(/^(.{2,4}?)(總會長|會長|盟主|主席|議員)$/);return EN[k]||EN[s]||(k.startsWith('典禮組安排彩排')?EN['典禮組安排彩排']:m?ROLE[m[2]]+' '+m[1]:s)}
 let ev={title:'',items:[]},skew=0,preview=null,canPreview=false,full=false,lastKey=''
 const tp=()=>new Date(Date.now()+skew+288e5),today=()=>tp().toISOString().slice(0,10)   // 一律用台北時間，並校正手機時鐘誤差
 const real=()=>{const d=tp();return d.getUTCHours()*60+d.getUTCMinutes()+d.getUTCSeconds()/60}
@@ -15,23 +17,23 @@ const its=()=>[...ev.items].sort((a,b)=>a.s-b.s)
 const pos=()=>{const a=its(),n=now();let i=-1;a.forEach((x,k)=>{if(x.s<=n)i=k});return[a,i,n]}
 function tick(){
   const[a,i,n]=pos(),d=ev.date,away=d&&d!==today()&&!trying(),end=a.length-1
-  $('title').textContent=[ev.title,ev.venue].filter(Boolean).join('｜')
-  $('clock').textContent=(trying()?'試看時間 ':'現在時間 ')+hm(n)
+  $('title').textContent=[tr(ev.title),tr(ev.venue)].filter(Boolean).join('｜')
+  $('clock').textContent=T(trying()?'try':'now')+hm(n)
   let t,s='',l='',x='',p=0,idx=i
-  if(!a.length)t='載入中'
-  else if(away){idx=d>today()?-1:end;t=d>today()?'活動尚未開始':'活動已結束';if(d>today())l=d.replaceAll('-','/')+' '+hm(a[0].s)+' 開放進場'}
-  else if(i<0){t='即將開始';l='還有 '+Math.ceil(a[0].s-n)+' 分鐘';x=hm(a[0].s)+' '+a[0].t}
-  else if(i===end){t=a[i].t;s=a[i].n;p=100}
-  else{const c=a[i],q=a[i+1];t=c.t;s=c.n;p=(n-c.s)/(q.s-c.s)*100;l='這一段還有 '+Math.ceil(q.s-n)+' 分鐘';x='下一個：'+hm(q.s)+' '+q.t}
+  if(!a.length)t=T('load')
+  else if(away){idx=d>today()?-1:end;t=T(d>today()?'before':'after');if(d>today())l=d.replaceAll('-','/')+' '+hm(a[0].s)+T('doors')}
+  else if(i<0){t=T('soon');l=T('in',Math.ceil(a[0].s-n));x=hm(a[0].s)+' '+tr(a[0].t)}
+  else if(i===end){t=tr(a[i].t);s=tr(a[i].n);p=100}
+  else{const c=a[i],q=a[i+1];t=tr(c.t);s=tr(c.n);p=(n-c.s)/(q.s-c.s)*100;l=T('left',Math.ceil(q.s-n));x=T('next')+hm(q.s)+' '+tr(q.t)}
   $('now').textContent=t;$('note').textContent=s||'';$('left').textContent=l;$('next').textContent=x;$('bar').style.width=p+'%'
   $('try').hidden=!canPreview||!d||d===today();if(a.length){$('slide').min=a[0].s-10;$('slide').max=a[end].s+5}
   $('tryt').textContent=hm(n);if(preview==null)$('slide').value=n
-  const key=JSON.stringify([a,idx,full])
+  const key=JSON.stringify([a,idx,full,lang])
   if($('list')&&key!==lastKey){lastKey=key
-    $('list').replaceChildren(...a.map((x,k)=>{const li=mk('li',{className:k<idx?'done':k===idx?'on':''},mk('span',{textContent:hm(x.s)}),mk('span',{textContent:x.t}))
-      if(k===idx)li.setAttribute('aria-current','step');if(x.s!==x.o)li.lastChild.append(mk('small',{textContent:'原定 '+hm(x.o)}))
+    $('list').replaceChildren(...a.map((x,k)=>{const li=mk('li',{className:k<idx?'done':k===idx?'on':''},mk('span',{textContent:hm(x.s)}),mk('span',{textContent:tr(x.t)}))
+      if(k===idx)li.setAttribute('aria-current','step');if(x.s!==x.o)li.lastChild.append(mk('small',{textContent:T('orig')+hm(x.o)}))
       li.hidden=!full&&(k<idx-1||k>Math.max(idx,0)+6);return li}))}
   if(window.onTick)onTick(a,i,n,away)
 }
 $('slide').oninput=e=>{preview=+e.target.value;tick()};$('real').onclick=()=>{preview=null;tick()}
-if($('all'))$('all').onclick=e=>{full=!full;e.target.textContent=full?'只看目前前後':'看完整流程';e.target.setAttribute('aria-expanded',full);tick()}
+if($('all'))$('all').onclick=e=>{full=!full;e.target.textContent=T(full?'few':'all');e.target.setAttribute('aria-expanded',full);tick()}
