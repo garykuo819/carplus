@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>活動團隊控台</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"><link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"><link rel="stylesheet" href="style.css?v=7">
 <style>
 #gate{max-width:440px;margin:12vh auto;padding:20px;display:grid;gap:14px}
 nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}nav .w{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-block:8px}
@@ -34,7 +34,7 @@ details{border-bottom:1px solid var(--line)}summary{padding:12px 4px;cursor:poin
 <section id="seats" hidden><div><h2>來賓桌次 <span id="cnt" class="mute"></span></h2><label for="bulk" class="mute">從 Excel 整批複製貼上：姓名、桌次、單位（單位可省略）。名單上已有的人會更新桌次。</label><textarea id="bulk" placeholder="林範例　3　台北分會"></textarea><div class="acts"><button class="go" id="b-bulk">加入名單</button><button id="b-clear">清空整份名單</button></div><div class="acts"><input id="gq" placeholder="找人換桌：輸入姓名、桌次或單位" aria-label="搜尋名單" style="flex:1"></div><div id="guests"></div></div></section>
 <section id="people" hidden><div><h2>來賓登記 <span id="pc" class="mute"></span></h2><p class="mute">來賓自己登記的名單。勾選願意收訊息的人才寄後續活動通知。</p><div class="acts"><button class="go" id="p-copy">複製整份，貼到 Excel</button><button id="p-csv">下載名單檔</button><button id="p-re">重新整理</button></div><div class="acts"><input id="pq" placeholder="搜尋姓名、單位、聯絡方式" aria-label="搜尋登記名單" style="flex:1"></div><div id="plist"></div></div></section>
 </main></div><p id="msg" role="status" hidden></p>
-<script src="i18n.js?v=5"></script><script src="team-en.js?v=5"></script><script src="core.js?v=5"></script>
+<script src="i18n.js?v=7"></script><script src="team-en.js?v=7"></script><script src="core.js?v=7"></script>
 <script>
 {
 canPreview=true;lang=mem.get('jci-lang')||'zh'
