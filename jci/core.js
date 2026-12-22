@@ -27,7 +27,7 @@ function tick(){
   else{const c=a[i],q=a[i+1];t=tr(c.t);s=tr(c.n);p=(n-c.s)/(q.s-c.s)*100;l=T('left',Math.ceil(q.s-n));x=T('next')+hm(q.s)+' '+tr(q.t)}
   $('now').textContent=t;$('note').textContent=s||'';$('left').textContent=l;$('next').textContent=x;$('bar').style.width=p+'%'
   $('try').hidden=!canPreview||!d||d===today();if(a.length){$('slide').min=a[0].s-10;$('slide').max=a[end].s+5}
-  $('tryt').textContent=hm(n);if(preview==null)$('slide').value=n
+  $('tryt').textContent=hm(n);$('slide').value=n
   const key=JSON.stringify([a,idx,full,lang])
   if($('list')&&key!==lastKey){lastKey=key
     $('list').replaceChildren(...a.map((x,k)=>{const li=mk('li',{className:k<idx?'done':k===idx?'on':''},mk('span',{textContent:hm(x.s)}),mk('span',{textContent:tr(x.t)}))
