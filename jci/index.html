@@ -14,7 +14,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px}
 </style></head><body>
 <header><div class="w"><div class="top"><h1 id="title"></h1><button id="lang"></button></div><p id="clock"></p><p id="now"></p><p id="note"></p><div class="bar"><i id="bar"></i></div><p id="left"></p><p id="next"></p><p id="sync" role="status"></p></div></header>
 <div id="try" hidden><div class="w"><span><span data-i="pv"></span><b id="tryt"></b></span><input id="slide" type="range" aria-label="試看時間"><button id="real" data-i="back"></button></div></div>
-<form id="join" hidden novalidate><h2 data-i="hi"></h2><p data-i="lead"></p><div id="gbtn" hidden></div><p id="inapp" class="mute" data-i="inapp" hidden></p><a id="out" data-i="open" hidden></a><p id="or" class="mute" data-i="or"></p><p id="jm" role="status"></p>
+<form id="join" hidden novalidate><h2 data-i="hi"></h2><p data-i="lead"></p><div id="gbtn" hidden></div><p id="inapp" class="mute" data-i="inapp" hidden></p><a id="out" data-i="open" hidden></a><p id="or" class="mute" data-i="or" hidden></p><p id="jm" role="status"></p>
 <label><span data-i="nm"></span><input id="j-n" autocomplete="name" maxlength="60"></label><label><span data-i="un"></span><input id="j-u" autocomplete="organization" maxlength="80"></label><label id="j-cl"><span data-i="ct"></span><input id="j-c" autocomplete="email" maxlength="120"></label>
 <label class="ck"><input id="j-o" type="checkbox"><span data-i="opt"></span></label><button class="go" id="j-go" data-i="go"></button><p class="mute" data-i="priv"></p></form>
 <main class="w" id="main" hidden>
@@ -49,6 +49,7 @@ function open(name){$('join').hidden=true;$('main').hidden=false;if(name){$('q')
 function google(){
   if($('join').hidden)return
   if(inapp){$('inapp').hidden=false;if(/\bLine\//i.test(navigator.userAgent)){$('out').hidden=false;$('out').href=location.pathname+'?openExternalBrowser=1'}return}
+  $("or").hidden=!!cred
   const draw=()=>{google_=window.google.accounts.id;if(!gsi){gsi=true;google_.initialize({client_id:gcid,callback:r=>{cred=r.credential
       try{const p=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(cred.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));if(!$('j-n').value)$('j-n').value=p.name||''}catch{}
       $('j-cl').hidden=$('or').hidden=$('gbtn').hidden=true;$('jm').textContent=T('gok');$('j-n').focus()}})}
