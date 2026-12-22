@@ -15,6 +15,13 @@ const real=()=>{const d=tp();return d.getUTCHours()*60+d.getUTCMinutes()+d.getUT
 const trying=()=>preview!=null&&canPreview&&ev.date!==today(),now=()=>trying()?preview:real()
 const its=()=>[...ev.items].sort((a,b)=>a.s-b.s)
 const pos=()=>{const a=its(),n=now();let i=-1;a.forEach((x,k)=>{if(x.s<=n)i=k});return[a,i,n]}
+const cdBox=mk('div',{id:'cd',hidden:true});$('note').after(cdBox)
+// 活動開始前的倒數計時（到開放進場為止）
+function countdown(on,a){
+  cdBox.hidden=!on;$('now').hidden=on;$('bar').parentElement.hidden=on;if(!on)return
+  const left=Math.max(0,trying()?(a[0].s-preview)*60:Math.floor((Date.parse(ev.date+'T00:00:00+08:00')+a[0].s*6e4-Date.now()-skew)/1000))
+  const v=[left/86400|0,(left%86400)/3600|0,(left%3600)/60|0,left%60],u=T('units')
+  cdBox.replaceChildren(...v.map((n,i)=>mk('span',{},mk('b',{textContent:i?String(n).padStart(2,0):n}),mk('small',{textContent:u[i]}))))}
 function tick(){
   const[a,i,n]=pos(),d=ev.date,away=d&&d!==today()&&!trying(),end=a.length-1
   $('title').textContent=[tr(ev.title),tr(ev.venue)].filter(Boolean).join('｜')
@@ -25,6 +32,7 @@ function tick(){
   else if(i<0){t=T('soon');l=T('in',Math.ceil(a[0].s-n));x=hm(a[0].s)+' '+tr(a[0].t)}
   else if(i===end){t=tr(a[i].t);s=tr(a[i].n);p=100}
   else{const c=a[i],q=a[i+1];t=tr(c.t);s=tr(c.n);p=(n-c.s)/(q.s-c.s)*100;l=T('left',Math.ceil(q.s-n));x=T('next')+hm(q.s)+' '+tr(q.t)}
+  const cd=!!(a.length&&ev.date&&(away?d>today():i<0));countdown(cd,a);if(cd){s=T('until');l=d.replaceAll('-','/')+' '+hm(a[0].s)+T('doors');x=''}
   $('now').textContent=t;$('note').textContent=s||'';$('left').textContent=l;$('next').textContent=x;$('bar').style.width=p+'%'
   $('try').hidden=!canPreview||!d||d===today();if(a.length){$('slide').min=a[0].s-10;$('slide').max=a[end].s+5}
   $('tryt').textContent=hm(n);$('slide').value=n

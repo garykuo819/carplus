@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>活動即時看板</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"><link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"><link rel="stylesheet" href="style.css?v=11">
 <style>
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px}
 #find{display:flex;gap:8px;margin:14px 0}#find input{flex:1}
@@ -23,7 +23,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px}
 <section><h2 data-i="seatH"></h2><form id="find"><input id="q" autocomplete="name" ><button class="go" data-i="find"></button></form><div id="seat" aria-live="polite"><span class="mute" data-i="seat0"></span></div><div id="map" hidden><p data-i="front"></p><div id="plan"></div></div></section>
 <section><h2 data-i="list"></h2><ol id="list"></ol><div class="acts"><button id="all" aria-expanded="false"></button></div></section>
 </main>
-<script src="i18n.js?v=10"></script><script src="core.js?v=10"></script>
+<script src="i18n.js?v=11"></script><script src="core.js?v=11"></script>
 <script>
 {
 canPreview=location.hash==='#preview'
