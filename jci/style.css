@@ -47,3 +47,4 @@ header{padding-block:12px 16px}header h1{font-size:14px;line-height:1.45;font-we
 #cd{margin:8px 0 10px}#cd span{padding:8px 2px}
 #try{padding-block:8px}#try .w{gap:2px 12px}
 main{padding-block:22px calc(48px + env(safe-area-inset-bottom))}}
+@media(max-width:760px){html[lang=en] #now{font-size:clamp(26px,7.4vw,36px);line-height:1.18}}
