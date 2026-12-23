@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#04222c"><meta name="robots" content="noindex">
 <title>活動團隊控台</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"><link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"><link rel="stylesheet" href="style.css?v=23">
 <style>
 #gate{max-width:440px;margin:12vh auto;padding:20px;display:grid;gap:14px}
-nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}nav .w{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-block:8px}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}nav .w{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-block:8px}
 nav button{padding-inline:4px}nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #lang{position:absolute;top:12px;right:16px;z-index:4}header h1{padding-right:96px}
 #now{font-size:clamp(32px,8vw,64px)}main{padding-top:22px}section{display:grid;gap:28px}
@@ -14,7 +14,6 @@ nav button{padding-inline:4px}nav button[aria-pressed=true]{background:var(--ink
 .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:12px}.ctl button{min-height:60px;font-size:18px}
 details{border-bottom:1px solid var(--line)}summary{padding:12px 4px;cursor:pointer;font-weight:700}details.on summary{border-radius:8px;padding-inline:12px}details .cue{margin:4px 0 14px}
 .row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1.2fr) auto;gap:8px;margin-top:8px}.row button{padding-inline:8px}
-#bulk{width:100%;min-height:120px;margin-top:8px}
 #msg{position:fixed;bottom:16px;left:16px;right:16px;max-width:600px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:8px;z-index:3}
 .p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .jobs{display:grid;gap:6px;margin-top:8px}
@@ -36,14 +35,13 @@ details.say{border:0}details.say>summary{padding:12px 0 4px;color:var(--hot);fon
 @media(max-width:760px){header h1{padding-right:84px}#lang{top:10px;right:12px;padding:6px 10px}#now{font-size:clamp(30px,8.5vw,42px)}section{gap:26px}.cue{padding:14px}.cue h3{font-size:20px}
 body.slim #clock,body.slim .bar,body.slim #left,body.slim #next,body.slim #note,body.slim #sync,body.slim #title{display:none}body.slim #now{font-size:22px;padding-right:84px;line-height:1.35}body.slim header{padding-block:14px}body.slim #cd{display:none}body.slim header{min-height:64px}body.slim header:has(#now[hidden]) #title{display:block}
 #who{max-height:none;flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:2px 16px 6px}#who button{flex:none}
-.row{grid-template-columns:minmax(0,1fr) minmax(0,.7fr);background:var(--soft);border-radius:10px;padding:10px;margin-top:10px}#seats .acts button{flex:1}}
-#sheet{overflow-x:auto}#sheet table{border-collapse:collapse;font-size:16px;margin-top:12px}#sheet td{border:1px solid rgba(255,255,255,.18);padding:6px 10px;white-space:nowrap}#sheet td.hit{background:#e2ae70;color:#1d1204;font-weight:700}#sheet h3{margin:16px 0 0;font-size:18px}
+.row{grid-template-columns:minmax(0,1fr) minmax(0,.7fr);background:var(--soft);border-radius:10px;padding:10px;margin-top:10px}}
 </style></head><body>
 <button id="lang"></button><form id="gate" hidden><h2>活動團隊控台</h2><label for="code">輸入團隊通行碼</label><input id="code" autocapitalize="none" autocomplete="off" spellcheck="false"><button class="go">進入</button><p id="bad" role="alert" class="mute"></p></form>
 <div id="app" hidden>
 <header><div class="w"><h1 id="title"></h1><p id="clock"></p><p id="now"></p><p id="note"></p><div class="bar"><i id="bar"></i></div><p id="left"></p><p id="next"></p><p id="sync" role="status"></p></div></header>
 <div id="try" hidden><div class="w"><span>彩排用，活動當天自動消失。拉一拉看不同時間：<b id="tryt"></b></span><input id="slide" type="range" aria-label="試看時間"><button id="real">回到現在時間</button></div></div>
-<nav><div class="w"><button data-t="live" aria-pressed="true">現場</button><button data-t="cues" aria-pressed="false">細流</button><button class="ed" data-t="seats" aria-pressed="false">桌次</button><button class="ed" data-t="people" aria-pressed="false">名單</button></div></nav>
+<nav><div class="w"><button data-t="live" aria-pressed="true">現場</button><button data-t="cues" aria-pressed="false">細流</button><button class="ed" data-t="people" aria-pressed="false">名單</button></div></nav>
 <main class="w">
 <section id="live">
 <div><h2>現在這段</h2><div id="cur" class="acts"></div></div><div><h2>下一段先準備</h2><div id="nxt" class="acts"></div></div>
@@ -54,16 +52,15 @@ body.slim #clock,body.slim .bar,body.slim #left,body.slim #next,body.slim #note,
 <div class="acts ed"><button id="out">登出這支手機</button></div>
 </section>
 <section id="cues" hidden><div><h2>全部細流</h2><div class="chips" id="kind"></div><p class="mute" style="margin-top:12px">點自己的名字，只看你的工作：</p><div class="chips" id="who"></div><div class="acts"><input id="me" placeholder="名字沒有在上面，就打在這裡" aria-label="標出名字" style="flex:1"></div><p id="hits" class="mute"></p><div id="all-cues"></div></div></section>
-<section id="seats" hidden><div><h2>來賓桌次 <span id="cnt" class="mute"></span></h2><div class="acts"><input id="gq" placeholder="找人換桌：輸入姓名、桌次或單位" aria-label="搜尋名單" style="flex:1"></div><div id="guests"></div></div><details class="tabs"><summary><span class="tt">從 Excel 整批加入</span></summary><label for="bulk" class="mute">從 Excel 整批複製貼上：姓名、桌次、單位（單位可省略）。名單上已有的人會更新桌次。</label><textarea id="bulk" placeholder="林範例　3　台北分會"></textarea><div class="acts"><button class="go" id="b-bulk">加入名單</button></div></details><details class="tabs"><summary><span class="tt">桌次檔全部分頁</span></summary><p class="mute" id="ssrc">只供查看，這裡不會影響來賓查到的桌次。</p><div class="chips" id="stabs"></div><div class="acts"><input id="shq" placeholder="在全部分頁裡找人" aria-label="搜尋分頁" style="flex:1"></div><div id="sheet"></div></details></section>
 <section id="people" hidden><div><h2>來賓登記 <span id="pc" class="mute"></span></h2><p class="mute">來賓自己登記的名單。勾選願意收訊息的人才寄後續活動通知。</p><div class="acts"><button class="go" id="p-copy">複製整份，貼到 Excel</button><button id="p-csv">下載名單檔</button><button id="p-re">重新整理</button></div><div class="acts"><input id="pq" placeholder="搜尋姓名、單位、聯絡方式" aria-label="搜尋登記名單" style="flex:1"></div><div id="plist"></div></div></section>
 </main><div id="dock" class="ed" hidden><div class="w"><button id="d-prev">退回</button><button class="go" id="d-next"></button></div></div></div><p id="msg" role="status" hidden></p>
-<script src="i18n.js?v=22"></script><script src="team-en.js?v=22"></script><script src="core.js?v=22"></script>
+<script src="i18n.js?v=23"></script><script src="team-en.js?v=23"></script><script src="core.js?v=23"></script>
 <script>
 {
 canPreview=true;lang=mem.get('jci-lang')||'zh'
 $('lang').textContent=lang==='en'?'中文':'English';$('lang').onclick=()=>{mem.set('jci-lang',lang==='en'?'zh':'en');location.reload()}
 const see=(location.hash.match(/^#see-([a-z0-9]+)$/)||[])[1];if(see)document.body.classList.add('view')
-let kind='',code=see||mem.get('jci-code')||'',v=0,cv=0,sv=0,cues=[],seats=[],undo=[],busy=false,writing=0,timer,mt,cueKey='',me=mem.get('jci-me')||''
+let kind='',code=see||mem.get('jci-code')||'',v=0,cv=0,sv=0,cues=[],undo=[],busy=false,writing=0,timer,mt,cueKey='',me=mem.get('jci-me')||''
 const L={script:'司儀稿／注意事項',edit:'增刪修改',sound:'音控',light:'燈光',reg:'註冊',venue:'場佈',move:'機動'}
 const norm=s=>String(s||'').replace(/\s/g,'').toLowerCase()
 const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,5000)}
@@ -73,7 +70,7 @@ async function pull(){
   try{const r=see?await rpc('crew_load',{code,p_v:v,p_cv:cv}):await rpc('team_load',{code,p_v:v,p_cv:cv,p_sv:sv});if(writing)return true
     if(!r.ok){lock('通行碼不對，請再試一次');return false}
     skew=r.now-Date.now();v=r.v;if(r.d)ev=r.d
-    if(r.cues){cv=r.cv;cues=r.cues;cueKey='';drawCues()}if(r.seats){sv=r.sv;seats=r.seats;drawSeats()}
+    if(r.cues){cv=r.cv;cues=r.cues;cueKey='';drawCues()}if(r.seats)sv=r.sv
     $('synced').textContent=r.synced?'上次更新：'+new Date(r.synced).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}):'還沒更新過'
     $('sync').textContent=T('live');return true
   }catch{$('sync').textContent=T('weak');return null}
@@ -166,28 +163,6 @@ function setMe(n){me=n;$('me').value=Object.hasOwn(names0(),n)?'':n;mem.set('jci
 const names0=()=>Object.fromEntries(line().flatMap(({c})=>jobs(c).flatMap(j=>j.names)).map(n=>[n,1]))
 $('me').value=me;$('me').oninput=()=>{me=$('me').value.trim();mem.set('jci-me',me);cueKey='';drawCues();tick()}
 
-async function seatOp(op,rows){try{const r=await rpc('team_seats',{code,op,p_rows:rows});if(!r.ok)return lock('通行碼不對，請再試一次');say('名單已更新');if(document.activeElement?.closest?.('#guests'))document.activeElement.blur();await pull();return true}catch{say('網路不穩，沒有存成功，請再試一次');sv=0}}
-function drawSeats(force){
-  $('cnt').textContent='共 '+seats.length+' 位';if(!force&&$('guests').contains(document.activeElement))return
-  const q=norm($('gq').value),hit=seats.filter(g=>!q||norm(g.n+g.t+g.g).includes(q)).sort((a,b)=>a.t.localeCompare(b.t,'zh-Hant',{numeric:true}))
-  $('guests').replaceChildren(...hit.slice(0,100).map(g=>{const f=(k,l)=>{const e=mk('input',{value:g[k],placeholder:l});e.setAttribute('aria-label',l);e.onchange=()=>{g[k]=e.value.trim();seatOp('set',[g])};return e}
-    const b=mk('button',{textContent:'刪除'});twice(b,'確定？',()=>seatOp('del',[g]));return mk('div',{className:'row'},f('n','姓名'),f('t','桌次'),f('g','單位'),b)}))
-  if(hit.length>100)$('guests').append(mk('p',{className:'mute',textContent:'只列出前 100 位，請用搜尋找人'}))}
-$('gq').oninput=()=>drawSeats(true)
-$('b-bulk').onclick=async()=>{const rows=[];let bad=0
-  for(const x of $('bulk').value.split('\n')){if(!x.trim())continue;const c=(/[\t,，]/.test(x)?x.split(/[\t,，]/):x.trim().split(/\s+/)).map(s=>s.trim());if(c[0]==='姓名')continue;if(!c[0]||!c[1]){bad++;continue}rows.push({n:c[0],t:c[1].replace(/^第?\s*(\d+)\s*桌$/,'$1'),g:c[2]||''})}
-  if(!rows.length)return say('沒有讀到資料，每行要有姓名和桌次');if(rows.length>1500)return say('一次最多 1500 位，請分批貼上')
-  if(await seatOp('add',rows)){$('bulk').value='';say('已處理 '+rows.length+' 位'+(bad?'，另有 '+bad+' 行缺姓名或桌次，沒有加入':''))}}
-let sheets=[],si=0
-async function loadSheets(){if(sheets.length)return drawSheets();try{const r=await rpc('team_sheets',{code});if(!r.ok)return lock('通行碼不對，請再試一次');sheets=r.rows;drawSheets()}catch{say('網路不穩，請再試一次')}}
-function drawSheets(){const q=norm($('shq').value),rows=s=>s.body.split('\n').map(l=>l.split('|')),hit=c=>q&&norm(c).includes(q)
-  $('stabs').replaceChildren(...sheets.map((s,i)=>{const b=mk('button',{textContent:s.title.replace(/（.*）/,'')});b.setAttribute('aria-pressed',!q&&i===si);b.onclick=()=>{si=i;$('shq').value='';drawSheets()};return b}))
-  const tb=rs=>{const w=Math.max(...rs.map(r=>r.length));return mk('table',{},...rs.map(r=>mk('tr',{},...Array.from({length:w},(_,k)=>mk('td',{textContent:r[k]||'',className:hit(r[k]||'')?'hit':''})))))}
-  if(!q)return $('sheet').replaceChildren(...sheets[si]?[tb(rows(sheets[si]))]:[])
-  const out=sheets.flatMap(s=>{const all=rows(s),wide=Math.max(...all.map(r=>r.length))>5
-    const head=(i,k)=>{for(let y=i-1;y>=0;y--){const c=all[y][k-1];if(c&&!/^\d+$/.test(c)&&/^\d+$/.test(all[i][k-1]||''))return c}return(all.slice(0,i).find(r=>r[k])||[])[k]||''}
-    const rs=wide?all.flatMap((r,i)=>r.flatMap((c,k)=>hit(c)?[[head(i,k),/^\d+$/.test(r[k-1]||'')?r[k-1]:'',c,r[k+1]&&!/^\d+$/.test(r[k+1])&&/^\d+$/.test(r[k-1]||'')?r[k+1]:'']]:[])):all.filter(r=>r.some(hit));return rs.length?[mk('h3',{textContent:s.title}),tb(rs)]:[]});$('sheet').replaceChildren(...out.length?out:[mk('p',{className:'mute',textContent:'全部分頁都找不到'})])}
-$('shq').oninput=drawSheets
 let ppl=[]
 async function people(del){try{const r=await rpc('team_guests',{code,del:del||null});if(!r.ok)return lock('通行碼不對，請再試一次');ppl=r.rows;drawPeople()}catch{say('網路不穩，請再按一次重新整理')}}
 const when=s=>new Date(s).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})
@@ -200,7 +175,7 @@ $('pq').oninput=drawPeople;$('p-re').onclick=()=>people()
 const table=()=>[['姓名','單位','聯絡方式','登記方式','願意收訊息','語言','登記時間'],...ppl.map(g=>[g.name,g.unit,g.contact,g.via==='google'?'Google':'填寫',g.optin?'是':'否',g.lang==='en'?'英文':'中文',when(g.at)])].map(r=>r.map(c=>{c=String(c).replace(/[\t\r\n]/g,' ');return/^[=+\-@]/.test(c)?"'"+c:c}))
 $('p-copy').onclick=async()=>{try{await navigator.clipboard.writeText(table().map(r=>r.join('\t')).join('\n'));say('已複製 '+ppl.length+' 位，到 Excel 貼上就好')}catch{say('這支手機不給複製，請改用下載')}}
 $('p-csv').onclick=()=>{const u=URL.createObjectURL(new Blob(['\ufeff'+table().map(r=>r.map(c=>'"'+c.replace(/"/g,'""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));const a=mk('a',{href:u,download:'來賓登記名單.csv'});a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));for(const s of['live','cues','seats','people'])$(s).hidden=s!==b.dataset.t;document.body.classList.toggle('slim',b.dataset.t!=='live');tick();if(scrollY>$('app').querySelector('nav').offsetTop)scrollTo(0,0);if(b.dataset.t==='people')people();if(b.dataset.t==='seats')loadSheets()})
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));for(const s of['live','cues','people'])$(s).hidden=s!==b.dataset.t;document.body.classList.toggle('slim',b.dataset.t!=='live');tick();if(scrollY>$('app').querySelector('nav').offsetTop)scrollTo(0,0);if(b.dataset.t==='people')people();})
 document.addEventListener('visibilitychange',pull);setInterval(()=>{if(!$('app').hidden)tick()},1000)
 if(lang==='en'){document.documentElement.lang='en';teamEnglish()}
 if(code)enter();else $('gate').hidden=false
