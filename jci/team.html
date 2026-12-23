@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#04222c"><meta name="robots" content="noindex">
 <title>活動團隊控台</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"><link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"><link rel="stylesheet" href="style.css?v=21">
 <style>
 #gate{max-width:440px;margin:12vh auto;padding:20px;display:grid;gap:14px}
 nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}nav .w{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-block:8px}
@@ -29,6 +29,14 @@ details.on .job.call,details.on .job.other,details.on .job.item{background:#0422
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips button{min-height:44px;padding:6px 12px}.chips button[aria-pressed=true]{background:#fff;color:#04222c;border-color:#fff}
 #who{max-height:156px;overflow-y:auto}summary .tt{font-size:18px}
 body.view .ed{display:none!important}body.view nav .w{grid-template-columns:repeat(2,1fr)}
+#dock{position:fixed;inset:auto 0 0;z-index:3;background:#04222cf5;border-top:2px solid #d9a566;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}#dock .w{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px}
+#dock button{min-height:64px;line-height:1.3}#d-next{font-size:19px;font-weight:900}#d-next small{display:block;font-size:13px;font-weight:700}
+body.docked main{padding-bottom:calc(130px + env(safe-area-inset-bottom))}body.docked #msg{bottom:calc(102px + env(safe-area-inset-bottom))}
+details.say{border:0}details.say>summary{padding:12px 0 4px;color:var(--hot);font-size:16px}
+@media(max-width:760px){header h1{padding-right:84px}#lang{top:10px;right:12px;padding:6px 10px}#now{font-size:clamp(30px,8.5vw,42px)}section{gap:26px}.cue{padding:14px}.cue h3{font-size:20px}
+body.slim #clock,body.slim .bar,body.slim #left,body.slim #next,body.slim #note,body.slim #sync,body.slim #title{display:none}body.slim #now{font-size:22px;padding-right:84px;line-height:1.35}body.slim header{padding-block:14px}body.slim #cd{display:none}body.slim header{min-height:64px}body.slim header:has(#now[hidden]) #title{display:block}
+#who{max-height:none;flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:2px 16px 6px}#who button{flex:none}
+.row{grid-template-columns:minmax(0,1fr) minmax(0,.7fr);background:var(--soft);border-radius:10px;padding:10px;margin-top:10px}#seats .acts button{flex:1}}
 #sheet{overflow-x:auto}#sheet table{border-collapse:collapse;font-size:16px;margin-top:12px}#sheet td{border:1px solid rgba(255,255,255,.18);padding:6px 10px;white-space:nowrap}#sheet td.hit{background:#e2ae70;color:#1d1204;font-weight:700}#sheet h3{margin:16px 0 0;font-size:18px}
 </style></head><body>
 <button id="lang"></button><form id="gate" hidden><h2>活動團隊控台</h2><label for="code">輸入團隊通行碼</label><input id="code" autocapitalize="none" autocomplete="off" spellcheck="false"><button class="go">進入</button><p id="bad" role="alert" class="mute"></p></form>
@@ -46,10 +54,10 @@ body.view .ed{display:none!important}body.view nav .w{grid-template-columns:repe
 <div class="acts ed"><button id="out">登出這支手機</button></div>
 </section>
 <section id="cues" hidden><div><h2>全部細流</h2><div class="chips" id="kind"></div><p class="mute" style="margin-top:12px">點自己的名字，只看你的工作：</p><div class="chips" id="who"></div><div class="acts"><input id="me" placeholder="名字沒有在上面，就打在這裡" aria-label="標出名字" style="flex:1"></div><p id="hits" class="mute"></p><div id="all-cues"></div></div></section>
-<section id="seats" hidden><details class="tabs"><summary><span class="tt">桌次檔全部分頁</span></summary><p class="mute" id="ssrc">只供查看，這裡不會影響來賓查到的桌次。</p><div class="chips" id="stabs"></div><div class="acts"><input id="shq" placeholder="在全部分頁裡找人" aria-label="搜尋分頁" style="flex:1"></div><div id="sheet"></div></details><div><h2>來賓桌次 <span id="cnt" class="mute"></span></h2><label for="bulk" class="mute">從 Excel 整批複製貼上：姓名、桌次、單位（單位可省略）。名單上已有的人會更新桌次。</label><textarea id="bulk" placeholder="林範例　3　台北分會"></textarea><div class="acts"><button class="go" id="b-bulk">加入名單</button></div><div class="acts"><input id="gq" placeholder="找人換桌：輸入姓名、桌次或單位" aria-label="搜尋名單" style="flex:1"></div><div id="guests"></div></div></section>
+<section id="seats" hidden><div><h2>來賓桌次 <span id="cnt" class="mute"></span></h2><div class="acts"><input id="gq" placeholder="找人換桌：輸入姓名、桌次或單位" aria-label="搜尋名單" style="flex:1"></div><div id="guests"></div></div><details class="tabs"><summary><span class="tt">從 Excel 整批加入</span></summary><label for="bulk" class="mute">從 Excel 整批複製貼上：姓名、桌次、單位（單位可省略）。名單上已有的人會更新桌次。</label><textarea id="bulk" placeholder="林範例　3　台北分會"></textarea><div class="acts"><button class="go" id="b-bulk">加入名單</button></div></details><details class="tabs"><summary><span class="tt">桌次檔全部分頁</span></summary><p class="mute" id="ssrc">只供查看，這裡不會影響來賓查到的桌次。</p><div class="chips" id="stabs"></div><div class="acts"><input id="shq" placeholder="在全部分頁裡找人" aria-label="搜尋分頁" style="flex:1"></div><div id="sheet"></div></details></section>
 <section id="people" hidden><div><h2>來賓登記 <span id="pc" class="mute"></span></h2><p class="mute">來賓自己登記的名單。勾選願意收訊息的人才寄後續活動通知。</p><div class="acts"><button class="go" id="p-copy">複製整份，貼到 Excel</button><button id="p-csv">下載名單檔</button><button id="p-re">重新整理</button></div><div class="acts"><input id="pq" placeholder="搜尋姓名、單位、聯絡方式" aria-label="搜尋登記名單" style="flex:1"></div><div id="plist"></div></div></section>
-</main></div><p id="msg" role="status" hidden></p>
-<script src="i18n.js?v=20"></script><script src="team-en.js?v=20"></script><script src="core.js?v=20"></script>
+</main><div id="dock" class="ed" hidden><div class="w"><button id="d-prev">退回</button><button class="go" id="d-next"></button></div></div></div><p id="msg" role="status" hidden></p>
+<script src="i18n.js?v=21"></script><script src="team-en.js?v=21"></script><script src="core.js?v=21"></script>
 <script>
 {
 canPreview=true;lang=mem.get('jci-lang')||'zh'
@@ -88,7 +96,8 @@ const twice=(b,t,f)=>{const o=b.textContent;let on=0;b.onclick=()=>{if(!on){on=1
 twice($('s-all'),'會蓋掉現場調整，再按一次',()=>sync('all'))
 
 async function change(f,isUndo){
-  if(writing)return;const old=structuredClone({items:ev.items,cur:ev.cur,follow:ev.follow});writing=1;f();tick()
+  if(writing)return;const old=structuredClone({items:ev.items,cur:ev.cur,follow:ev.follow});if(trying()){f();if(!isUndo)undo.push(old);tick();return say('試看中，只有你的畫面會變，不會存進正式看板')}
+  writing=1;f();tick()
   try{const r=await rpc('team_save',{code,base:v,p_d:ev})
     if(!r.ok){writing=0;return lock('通行碼不對，請再試一次')}
     if(r.saved){v=r.v;if(!isUndo)undo.push(old);say('已更新，來賓畫面幾秒內會同步')}
@@ -98,15 +107,17 @@ async function change(f,isUndo){
 const shift=(from,by)=>{ev.items=its().map((x,k)=>k>=from?{...x,s:Math.round(x.s+by)}:x)}
 // PPT 播到第 k 段：這段從現在開始，後面照原定長度往後排，跳過的段落算已結束
 function go(k){const a=its(),n=Math.floor(now());if(!a[k])return;change(()=>{ev.items=a.map((x,j)=>({...x,s:j<k?Math.min(x.s,n):n+x.o-a[k].o}));ev.cur=a[k].id})}
-$('f-next').onclick=()=>go(pos()[1]+1);$('f-prev').onclick=()=>go(pos()[1]-1)
+for(const b of['f-next','d-next'])$(b).onclick=()=>go(pos()[1]+1);for(const b of['f-prev','d-prev'])$(b).onclick=()=>go(pos()[1]-1)
+$('real').addEventListener('click',()=>{undo=[];v=0;pull()})
 let swOn=0
 $('f-sw').onclick=()=>{if(!swOn){swOn=1;$('f-sw').textContent='再按一次就切換';setTimeout(()=>{swOn=0;fKey='';tick()},4000);return}swOn=0;fKey='';change(()=>{const[a,i]=pos();ev.items=a;ev.cur=a[Math.max(i,0)].id;ev.follow=!ev.follow})}
 let fKey=''
 function drawFollow(a,i,away){const f=!!ev.follow,off=away||!code,q=a[i+1];$('f-next').disabled=off||!f||!q;$('f-prev').disabled=off||!f||i<1;$('f-sw').disabled=off
   for(const b of['b-next','b-back','b-orig'])$(b).hidden=f
+  const dk=f&&!off&&!see&&!$('live').hidden;$('dock').hidden=!dk;document.body.classList.toggle('docked',dk);$('d-prev').disabled=i<1;$('d-next').disabled=!q
   const k=JSON.stringify([f,off,i,a.map(x=>x.id),lang]);if(k===fKey)return;fKey=k
   $('fnote').textContent=f?'看板跟著 PPT 走：PPT 換到哪一段，這裡就按到哪一段。沒按之前，所有人的畫面都會停在現在這段。':'目前照時間自動走，沒有跟 PPT。'
-  $('f-next').textContent=q?'PPT 進下一段：'+tr(q.t):'已經是最後一段';$('f-sw').textContent=f?'改成照時間自動走':'改成跟著 PPT 走'
+  $('f-next').textContent=q?'PPT 進下一段：'+tr(q.t):'已經是最後一段';$('d-next').replaceChildren(mk('small',{textContent:q?'PPT 進下一段':''}),q?tr(q.t):'已經是最後一段');$('f-sw').textContent=f?'改成照時間自動走':'改成跟著 PPT 走'
   $('f-all').replaceChildren(...a.map((x,j)=>{const b=mk('button',{type:'button',textContent:tr(x.t)+(x.n&&/致詞$/.test(x.t)?'－'+x.n:''),disabled:off||!f,onclick:()=>go(j)});b.setAttribute('aria-pressed',j===i);return b}))}
 $('b-next').onclick=()=>{const[a,i,n]=pos();change(()=>shift(i+1,Math.floor(n)-a[i+1].s))}
 for(const m of[5,10])$('b-'+m).onclick=()=>{const[,i]=pos();change(()=>shift(i+1,m))}
@@ -127,7 +138,7 @@ const isMine=(j,c)=>me&&(j.names.some(n=>same(n,me))||(!j.names.length&&j.a.incl
 const job=(j,c,pre)=>mk('div',{className:'job '+j.k+(isMine(j,c)?' mine':'')},mk('i',{textContent:J[j.k]}),mk('span',{},...(pre?[pre+' ']:[]),...(j.names.length?[mk('b',{textContent:j.names.join('、')}),' ']:[]),j.a))
 const jobBox=(c,f)=>mk('div',{className:'jobs'},...jobs(c).filter(f||(()=>true)).map(j=>job(j,c)))
 function card(c){const dl=mk('dl');for(const k in L)if(c[k])dl.append(mk('dt',{textContent:L[k]}),mk('dd',{className:k==='script'?'say':''},...hi(c[k])));if(!dl.children.length&&!jobs(c).length)dl.append(mk('dd',{className:'mute',textContent:'沒有特別註記'}));return dl}
-const box=(c,t)=>c?mk('div',{className:'cue',style:'width:100%'},mk('h3',{textContent:t+' '+c.t}),jobBox(c),card(c)):mk('p',{className:'mute',textContent:'沒有資料'})
+const box=(c,t,fold)=>c?mk('div',{className:'cue',style:'width:100%'},mk('h3',{textContent:t+' '+c.t}),jobBox(c),fold?mk('details',{className:'say'},mk('summary',{textContent:'看司儀稿和音控'}),card(c)):card(c)):mk('p',{className:'mute',textContent:'沒有資料'})
 // 細流依目前（可能調整過）的時間排，17:30 前的準備工作也算進來
 function line(){const by=Object.fromEntries(cues.map(c=>[c.id,c]));return[...cues.filter(c=>c.id[0]==='p'&&!c.id.startsWith('p0')).map(c=>({s:c.s,c:{...c,t:tr(c.t)}})),...its().filter(x=>x.id!=='open').map(x=>({s:x.s,c:join(x,by)}))].sort((a,b)=>a.s-b.s)}
 // 流程表的一段可能包含細流的兩段（例如頒證書＋別 pin），內容合在一起
@@ -138,7 +149,7 @@ window.onTick=(a,i,n,away)=>{drawFollow(a,i,away)
   const end=a.length-1,off=away||!code;$('b-next').disabled=off||i>=end;$('b-5').disabled=$('b-10').disabled=off||i<0||i>=end;$('b-back').disabled=off||i<1;$('b-orig').disabled=off;$('b-undo').disabled=off||!undo.length
   const l=line();let k=-1;if(!away)l.forEach((x,j)=>{if(x.s<=n)k=j})
   const key=[k,cv,me,JSON.stringify(l.slice(Math.max(k,0),k+2))].join();if(key===cueKey)return;cueKey=key
-  $('cur').replaceChildren(k<0?mk('p',{className:'mute',textContent:'還沒開始'}):box(l[k].c,hm(l[k].s)));$('nxt').replaceChildren(l[k+1]?box(l[k+1].c,hm(l[k+1].s)):mk('p',{className:'mute',textContent:'沒有下一段了'}))
+  $('cur').replaceChildren(k<0?mk('p',{className:'mute',textContent:'還沒開始'}):box(l[k].c,hm(l[k].s)));$('nxt').replaceChildren(l[k+1]?box(l[k+1].c,hm(l[k+1].s),true):mk('p',{className:'mute',textContent:'沒有下一段了'}))
   curId=k<0?'':l[k].c.id
   const so=[];for(const x of l.slice(k+1)){for(const j of jobs(x.c))if((j.k==='angel'||j.k==='stand')&&so.length<6)so.push(job(j,x.c,hm(x.s)));if(so.length>=6)break}
   $('soon').replaceChildren(...(so.length?so:[mk('p',{className:'mute',textContent:'後面沒有上台任務了'})]));drawCues()}
@@ -189,7 +200,7 @@ $('pq').oninput=drawPeople;$('p-re').onclick=()=>people()
 const table=()=>[['姓名','單位','聯絡方式','登記方式','願意收訊息','語言','登記時間'],...ppl.map(g=>[g.name,g.unit,g.contact,g.via==='google'?'Google':'填寫',g.optin?'是':'否',g.lang==='en'?'英文':'中文',when(g.at)])].map(r=>r.map(c=>{c=String(c).replace(/[\t\r\n]/g,' ');return/^[=+\-@]/.test(c)?"'"+c:c}))
 $('p-copy').onclick=async()=>{try{await navigator.clipboard.writeText(table().map(r=>r.join('\t')).join('\n'));say('已複製 '+ppl.length+' 位，到 Excel 貼上就好')}catch{say('這支手機不給複製，請改用下載')}}
 $('p-csv').onclick=()=>{const u=URL.createObjectURL(new Blob(['\ufeff'+table().map(r=>r.map(c=>'"'+c.replace(/"/g,'""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));const a=mk('a',{href:u,download:'來賓登記名單.csv'});a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));for(const s of['live','cues','seats','people'])$(s).hidden=s!==b.dataset.t;if(b.dataset.t==='people')people();if(b.dataset.t==='seats')loadSheets()})
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));for(const s of['live','cues','seats','people'])$(s).hidden=s!==b.dataset.t;document.body.classList.toggle('slim',b.dataset.t!=='live');tick();if(scrollY>$('app').querySelector('nav').offsetTop)scrollTo(0,0);if(b.dataset.t==='people')people();if(b.dataset.t==='seats')loadSheets()})
 document.addEventListener('visibilitychange',pull);setInterval(()=>{if(!$('app').hidden)tick()},1000)
 if(lang==='en'){document.documentElement.lang='en';teamEnglish()}
 if(code)enter();else $('gate').hidden=false
