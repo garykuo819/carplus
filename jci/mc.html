@@ -26,16 +26,32 @@ details{border-bottom:1px solid var(--line)}summary{padding:14px 0;font-weight:7
 #pc{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);background:#000a;color:#fff;font-size:13px;line-height:1;padding:5px 9px;border-radius:9px}#ppt[hidden],#pc:empty{display:none}
 @media(orientation:landscape){header .w{display:grid;grid-template-columns:1fr auto;column-gap:18px}header .w>*{grid-column:1}#ppt{grid-column:2!important;grid-row:1/9;margin:0}#ppt img{height:27vh}}
 .who{text-decoration:underline dotted 2px;text-underline-offset:6px;cursor:pointer}.who.on{color:var(--gold);text-decoration-style:solid}
+/* 手卡版：一次一張手卡，旁邊是那張手卡的 PPT */
+#deck{display:none}body.card{overflow:hidden}body.card #app>header,body.card #app>main,body.card #dock,body.card #try{display:none}
+body.card #deck{position:fixed;inset:0;display:grid;gap:8px;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));background:#04222c;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"a" "b" "c" "d"}
+#da{grid-area:a;display:flex;align-items:center;gap:10px;font-size:15px;min-width:0}#da b{color:var(--gold);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#da button{min-height:40px;padding:4px 12px;font-size:15px;flex:none}#ds.off{color:#ffb199;font-weight:700}
+#db{grid-area:b;position:relative;text-align:center;line-height:0;min-height:0}#db img{height:min(27vh,52vw);max-width:100%;aspect-ratio:596/335;border-radius:8px;object-fit:contain;background:#031a22}#db span{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);background:#000a;color:#fff;font-size:13px;line-height:1;padding:5px 9px;border-radius:9px}#db span:empty{display:none}
+#dc{grid-area:c;background:#fffdf6;color:#1b1712;border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#dt{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;background:#efe4cb;font-size:16px;font-weight:700}#dt span{flex:none;font-weight:500}
+#dw{background:#ffd9c7;color:#6d1f00;font-size:14px;font-weight:700;line-height:1.4;padding:7px 14px;white-space:pre-line}#dw:empty{display:none}
+#dx{flex:1;min-height:0;overflow:auto;padding:10px 16px;line-height:1.45;font-weight:700;overflow-wrap:anywhere}#dx div{white-space:pre-line;margin-bottom:.4em}#dx b{display:inline-block;font-size:max(15px,.5em);line-height:1;padding:.35em .6em;border-radius:6px;background:#0f5563;color:#fff;margin-bottom:.25em}#dx .dim{color:#8b8272}#dx .dim b{background:#a59c8a}#dx .cueing{color:#0a6aa1;font-size:.7em}
+#dn{border-top:2px dashed #cdbf9f;padding:8px 14px;font-size:16px;line-height:1.4;color:#5c5140;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:none}
+#dd{grid-area:d;display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px}#dd button{min-height:60px;font-size:18px;padding-inline:4px;touch-action:manipulation}#dl.hot{background:#ff8a65;color:#2d0c00;border-color:#ff8a65;font-weight:900}
+@media(orientation:landscape){body.card #deck{grid-template:auto minmax(0,1fr) auto/minmax(0,42fr) minmax(0,58fr);grid-template-areas:"a c" "b c" "d c"}#db{display:flex;align-items:center;justify-content:center}#db img{height:auto;width:100%;max-height:100%}#dd button{min-height:54px;font-size:16px}}
 </style></head><body>
 <div id="gate" class="w" hidden style="padding-block:15vh"><h2>打不開司儀稿</h2><p id="bad" style="margin-top:12px"></p></div>
 <div id="app" hidden>
 <header><div class="w"><div class="top"><p id="clock"></p><p id="stat" role="status"></p></div><p id="now"></p><div id="ppt" hidden><img id="pi" alt="現在的 PPT"><button id="pl" aria-label="上一張 PPT">‹</button><button id="pr" aria-label="下一張 PPT">›</button><span id="pc"></span></div><h1 id="title"></h1><p id="note"></p><div class="bar"><i id="bar"></i></div><p id="left"></p><p id="next"></p></div></header>
 <div id="try" hidden><div class="w"><span>彩排用，當天自動消失。拉一拉看不同時間：<b id="tryt"></b></span><input id="slide" type="range" aria-label="試看時間"><button id="real">回到現在時間</button></div></div>
-<main class="w"><div class="tools"><div id="who" aria-label="我是誰"></div><div id="size"><button id="pt" aria-pressed="true">PPT</button><button id="sm" aria-label="字變小">字−</button><button id="lg" aria-label="字變大">字＋</button></div></div>
+<main class="w"><div class="tools"><div id="who" aria-label="我是誰"></div><div id="size"><button id="cv">手卡版</button><button id="pt" aria-pressed="true">PPT</button><button id="sm" aria-label="字變小">字−</button><button id="lg" aria-label="字變大">字＋</button></div></div>
 <div id="seg"></div><div id="after"></div>
 <details style="margin-top:18px"><summary>全部段落，點了直接跳過去</summary><div id="all"></div></details></main>
 <div id="dock"><div class="w"><button id="prev">上一段</button><button id="home" class="go"></button><button id="fwd">下一段</button></div></div>
 </div>
+<div id="deck"><div id="da"><span id="dk"></span><b id="dh"></b><span id="ds"></span><button id="dv">捲動版</button></div>
+<div id="db"><img id="di" alt="這張手卡的 PPT"><span id="dp"></span></div>
+<div id="dc"><div id="dt"><div id="dm"></div><span id="dq"></span></div><div id="dw"></div><div id="dx"></div><div id="dn"></div></div>
+<div id="dd"><button id="dz">上一張</button><button id="dl">現場</button><button id="df" class="go">下一張</button></div></div>
 <script src="i18n.js?v=23"></script><script src="core.js?v=23"></script>
 <script>
 {
@@ -54,7 +70,7 @@ const mine=w=>!me||w.includes(me)
 const words=t=>t.split(/([(（][^()（）]*[)）])/).filter(Boolean).map(x=>/^[(（]/.test(x)?mk('span',{className:'cueing',textContent:x}):named(x)).flat()
 // PPT：每一段對到第幾張；念到誰（名字捲到眼前或點名字）就換那個人的投影片
 const PG={p6:1,p7:1,p8:1,d1:1,d2:1,d3:1,d4:[2,3],d5:4,d6:5,d7:[6,7],d8:[8,25],d9:26,d10:[27,28],d11:[29,30],d12:31,d13:[32,33],d14:[34,53],d15:54,d16:55,d17:56,d18:[57,58],d19:[59,60],d20:61,d21:[62,63],d22:64,d23:[65,67],d24:[68,69],d25:[70,71],d26:72,d27:73,d28:74,d29:[75,76],d30:[77,78],d31:[79,80],d32:[81,82],d33:[83,84],d34:[85,86],d35:87,d36:88,d37:[89,90],d38:[91,101],d39:102,d40:103,d41:104,d43:105,d44:106,d45:106,n1:107,n2:108,n3:109,n4:[110,125],n5:[126,127],n6:[128,129],n7:[130,136],m1:137,n9:[138,144],n11:145,n12:[146,147],m2:[148,149],n13:[150,151],n14:[152,153],n15:154}
-const NM={};[[9,'賴清德 蕭美琴 卓榮泰 韓國瑜 周弘憲 臺北市議會 Hiromu 森田 菅原 Youngjun Eve Sod-Ochir An@Tran Kenneth Ben@Carron Christer Ivan'],[35,'陳宣仲 徐肇良 林大為 簡詣勳 凃芳淳 鄭兆琦 何宇倫 劉翔舜 廖子萱 陳家慶 邱俊瑜 鄒安豪 魏子傑 王思凱 紀凱威 林文凱 鄭乃勻 吳家慶 胡襗洋'],[92,'蔡彤翼 范丞羽 李宣佑 張莉家 邱巧君 沈一仙 李宗諺 余為 王玉儀 張雅婷'],[111,'陳思妤 謝維晉 李欣蓉 朱峰正 施懿庭 周書聖 鄒禮安 邱昱豪 周呈毅 程漢倫 潘少琦 劉軒宏 黃采薇 張瑋倫 李姿穎'],[131,'秦志銘 莊子頤 吳帟憲 陳維毓 鍾季剛'],[136,'頒發參議會會務執行團隊證書'],[139,'陳麗如 胡築婷 卓幸平 劉奕滸 王思凱'],[144,'頒發OB聯誼會會務執行團隊證書']].forEach(([p,t])=>t.split(' ').forEach((x,j)=>NM[p+j]=x.replace('@',' ')))
+const NM={};[[30,'鄭婕'],[33,'李國弘'],[58,'王崇斌'],[60,'鄭婕'],[63,'林芳議'],[67,'賴正庸'],[69,'賴正庸'],[71,'劉旭騰'],[76,'劉旭騰'],[80,'賴正蕙'],[82,'賴正蕙'],[86,'楊孝宜'],[90,'楊孝宜'],[28,'胡襗洋'],[9,'賴清德 蕭美琴 卓榮泰 韓國瑜 周弘憲 臺北市議會 Hiromu 森田 菅原 Youngjun Eve Sod-Ochir An@Tran Kenneth Ben@Carron Christer Ivan'],[35,'陳宣仲 徐肇良 林大為 簡詣勳 凃芳淳 鄭兆琦 何宇倫 劉翔舜 廖子萱 陳家慶 邱俊瑜 鄒安豪 魏子傑 王思凱 紀凱威 林文凱 鄭乃勻 吳家慶 胡襗洋'],[92,'蔡彤翼 范丞羽 李宣佑 張莉家 邱巧君 沈一仙 李宗諺 余為 王玉儀 張雅婷'],[111,'陳思妤 謝維晉 李欣蓉 朱峰正 施懿庭 周書聖 鄒禮安 邱昱豪 周呈毅 程漢倫 潘少琦 劉軒宏 黃采薇 張瑋倫 李姿穎'],[131,'秦志銘 莊子頤 吳帟憲 陳維毓 鍾季剛'],[136,'頒發參議會會務執行團隊證書'],[139,'陳麗如 胡築婷 卓幸平 劉奕滸 王思凱'],[144,'頒發OB聯誼會會務執行團隊證書']].forEach(([p,t])=>t.split(' ').forEach((x,j)=>NM[p+j]=x.replace('@',' ')))
 const url=p=>'s/'+p+'.webp?v=1',hold=[]
 let pg=[],pn=0,pid='',hit=0,show=mem.get('jci-mc-ppt')!=='0'
 function ppt(p){if(pg.includes(p))pn=p;$('ppt').hidden=!show||!pg.length;$('pt').setAttribute('aria-pressed',show);if(!pg.length)return
@@ -70,6 +86,35 @@ function setPg(id){const r=[].concat(PG[id]||[]);pg=r.length?Array.from({length:
 // 先把全部投影片抓進手機，現場網路不穩也看得到
 function warm(p=1){if(p>154)return;const i=new Image();i.onload=i.onerror=()=>warm(p+1);i.src=url(p);hold.push(i)}
 const named=t=>{const ks=pg.filter(p=>NM[p]);if(!ks.length)return[t];return t.split(new RegExp('('+ks.map(p=>NM[p]).join('|')+')')).filter(Boolean).map(x=>{const p=ks.find(k=>NM[k]===x);return p?mk('span',{className:'who',textContent:x,onclick:()=>{ppt(p)}}):x}).map(e=>{if(e.className)e.dataset.p=ks.find(k=>NM[k]===e.textContent);return e})}
+// 手卡版：一位貴賓一張卡，短的對話併成同一張，長的自動縮字，不切斷段落
+let deck=location.search.includes('card')||mem.get('jci-mc-deck')==='1',ci=0,cid='',cs=[],cnext='',cw=''
+const pof=t=>pg.find(p=>NM[p]&&t.includes(NM[p]))
+// 太長就在句尾分成下一張，句子本身不切開
+const chop=(t,max)=>{if(t.length<=max)return[t];const o=[''];t.split(/(?<=[。！？!?\n]|\. )/).forEach(x=>{if(o[o.length-1]&&(o[o.length-1]+x).trim().length>max)o.push('');o[o.length-1]+=x});return o.map(x=>x.trim()).filter(Boolean)}
+const wt=x=>x.t.length+16*x.t.split('\n').length+8
+function cards(id,script){const u=[];parse(script).o.forEach(b=>b.t.split(/\n\s*\n/).forEach(t=>{const many=pg.filter(p=>NM[p]&&t.includes(NM[p])).length>1
+    ;(many?t.split('\n'):[t]).map(x=>x.trim()).filter(Boolean).forEach(x=>chop(x,pof(x)?150:85).forEach(y=>u.push({who:b.who,t:y,p:pof(y)})))}))
+  const out=[];let n=0;u.forEach(x=>{const last=out[out.length-1];if(last&&!x.p&&!last.p&&n+wt(x)<=125){last.l.push(x);n+=wt(x)}else{out.push({l:[x],p:x.p});n=wt(x)}})
+  if(!out.length)out.push({l:[{who:'',t:'（這段還沒有司儀稿）'}]})
+  const has=out.some(c=>c.p);let p=pg[0];out.forEach((c,i)=>{p=c.p||(!has&&i&&pg.length===2?pg[1]:p);c.pg=p});return out}
+function fit(){const x=$('dx');let f=Math.min(54,innerWidth*.11);x.style.fontSize=f+'px';while(f>18&&x.scrollHeight>x.clientHeight+1){f-=1.5;x.style.fontSize=f+'px'}x.scrollTop=0}
+function card(){if(!deck||!cs.length)return;const c=cs[ci],n=cs[ci+1],first=l=>{const x=l.find(y=>y.who)||l[0];return(x.who?x.who+'：':'')+x.t.replace(/[(（][^()（）]*[)）]/g,'').trim().split('\n')[0]}
+  $('dq').textContent=(ci+1)+'／'+cs.length;$('dw').textContent=cw&&(!ci||c.l.some(x=>/＿|__|議長/.test(x.t)))?'待確認：'+cw:'';let w='';$('dx').replaceChildren(...c.l.map(x=>{const e=mk('div',{className:mine(x.who)||!x.who?'':'dim'},...(x.who&&x.who!==w?[mk('b',{textContent:x.who}),mk('br')]:[]),...x.t.split(/([(（][^()（）]*[)）])/).filter(Boolean).map(y=>/^[(（]/.test(y)?mk('span',{className:'cueing',textContent:y}):y));w=x.who;return e}))
+  $('dn').textContent=n?'下一張 '+first(n.l):cnext;$('di').dataset.p=c.pg||'';slide(c.pg);fit()}
+function slide(p){$('db').hidden=!p;if(!p)return;if($('di').getAttribute('src')!==url(p))$('di').src=url(p);$('di').dataset.p=p;$('dp').textContent=pg.length>1?'PPT '+(pg.indexOf(p)+1)+'／'+pg.length:''}
+function deal(c,q){const back=c.id!==cid&&ci===-1;setPg(c.id);cs=cards(c.id,c.script)
+  if(c.id!==cid){ci=back?cs.length-1:0;cid=c.id}ci=Math.max(0,Math.min(ci,cs.length-1))
+  $('dm').textContent=hm(c.s)+' '+c.t;cw=c.warn
+  cnext=q?'下一段 '+q.t:'最後一張';card()}
+const flip=d=>{if(cs[ci+d]){ci+=d;return card()}const l=segs(),k=l.findIndex(x=>x.id===cid),q=l[k+d];if(q){ci=d<0?-1:0;sel=q.id===live?null:q.id;tick()}}
+const mode=on=>{deck=on;mem.set('jci-mc-deck',on?1:0);document.body.classList.toggle('card',on);key='';tick();scrollTo(0,0)}
+$('cv').onclick=()=>mode(true);$('dv').onclick=()=>mode(false);$('df').onclick=()=>flip(1);$('dz').onclick=()=>flip(-1)
+$('dl').onclick=()=>{sel=null;cid='';ci=0;key='';tick()}
+$('di').onclick=()=>{const p=+$('di').dataset.p,i=pg.indexOf(p);if(pg.length>1)slide(pg[(i+1)%pg.length])}
+// 滑動、鍵盤、藍牙簡報筆都能換張
+let tx=0,ty=0;$('dc').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});$('dc').addEventListener('touchend',e=>{const x=e.changedTouches[0].clientX-tx,y=e.changedTouches[0].clientY-ty;if(Math.abs(x)>50&&Math.abs(x)>Math.abs(y)*1.5)flip(x<0?1:-1)})
+addEventListener('keydown',e=>{if(!deck)return;const d={ArrowRight:1,ArrowDown:1,PageDown:1,' ':1,Enter:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];if(d){e.preventDefault();flip(d)}})
+addEventListener('resize',()=>{if(deck&&cs.length)fit()});document.body.classList.toggle('card',deck);document.fonts&&document.fonts.ready.then(()=>{if(deck&&cs.length)fit()})
 function segs(){const by=Object.fromEntries(cues.map(c=>[c.id,c])),j=(a,k)=>a.map(c=>c&&c[k]).filter(Boolean).join('\n')
   const mix=(id,t,s,a)=>({id,t,s,script:j(a,'script'),warn:j(a,'mc'),edit:j(a,'edit'),stage:[j(a,'help'),j(a,'prop')].filter(Boolean).join('\n'),sound:j(a,'sound')})
   return[...cues.filter(c=>c.id[0]==='p'&&c.script).map(c=>mix(c.id,c.t.replace('OS','廣播：'),c.s,[c])),...its().filter(x=>x.id!=='open'&&x.id!=='end').map(x=>mix(x.id,x.t+(/致詞$/.test(x.t)&&x.n?'－'+x.n:''),x.s,[by[x.id],by[x.with]]))].sort((a,b)=>a.s-b.s)}
@@ -83,14 +128,16 @@ function draw(l,k){const c=l[k],q=l[k+1];setPg(c.id);const{o,note}=parse(c.scrip
 function go(id){sel=id===live?null:id;tick();scrollTo(0,0)}
 window.onTick=(a,i,n,away)=>{const l=segs();if(!l.length)return
   let k=-1;if(!away)l.forEach((x,j)=>{if(x.s<=n)k=j});const was=live;live=(l[k]||l[0]).id
+  if(deck&&was&&was!==live&&!sel&&cid===was&&ci<cs.length-1)sel=was
   if(sel===live)sel=null
   const s=Math.max(0,l.findIndex(x=>x.id===(sel||live)))
   $('now').hidden=false;$('now').textContent=sel?'現場：'+l[Math.max(k,0)].t:k<0?'還沒開始':l[k].t
   $('home').textContent=sel?'回到現場':'跟著現場';$('home').disabled=!sel
-  const nk=JSON.stringify([s,cv,me,sel,l.map(x=>[x.id,sel||away||x.id===live?0:0])]);if(nk===key)return;key=nk;draw(l,s);if(!start&&!sel&&was!==live)scrollTo(0,0);start=false}
+  const nk=deck+JSON.stringify([s,cv,me,sel,l.map(x=>[x.id,sel||away||x.id===live?0:0])]);$('dk').textContent=hm(n);$('dh').textContent=$('now').textContent;$('ds').textContent=$('stat').textContent==='同步中'?'':$('stat').textContent;$('ds').className=$('stat').className;$('dl').textContent=sel?'回到現場':'現場';$('dl').disabled=!sel;$('dl').className=sel&&l.findIndex(x=>x.id===sel)<k?'hot':''
+  if(nk===key)return;key=nk;if(deck){deal(l[s],l[s+1]);start=false;return}draw(l,s);if(!start&&!sel&&was!==live)scrollTo(0,0);start=false}
 const step=d=>{const l=segs(),k=l.findIndex(x=>x.id===(sel||live)),q=l[k+d];if(q)go(q.id)}
 $('prev').onclick=()=>step(-1);$('fwd').onclick=()=>step(1);$('home').onclick=()=>{sel=null;tick();scrollTo(0,0)}
-const who=()=>$('who').replaceChildren(...['',...P].map(x=>{const b=mk('button',{textContent:x||'全部',onclick:()=>{me=x;mem.set('jci-mc-me',x);who();tick()}});b.setAttribute('aria-pressed',me===x);return b}));who()
+const who=()=>$('who').replaceChildren(...['',...P].map(x=>{const b=mk('button',{textContent:x||'全部',onclick:()=>{me=x;key='';mem.set('jci-mc-me',x);who();tick()}});b.setAttribute('aria-pressed',me===x);return b}));who()
 const stat=(t,off)=>{$('stat').textContent=t;$('stat').className=off?'off':''}
 function use(r){if(r.d)ev=r.d;if(r.cues)cues=r.cues;v=r.v;cv=r.cv;key='';$('gate').hidden=true;$('app').hidden=false}
 async function pull(){if(busy||document.hidden)return;busy=true
