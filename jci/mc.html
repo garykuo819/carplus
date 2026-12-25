@@ -21,12 +21,17 @@ details{border-bottom:1px solid var(--line)}summary{padding:14px 0;font-weight:7
 #after{margin-top:22px;background:var(--soft);border-radius:12px;padding:14px;overflow-wrap:anywhere}#after small{display:block;color:var(--hot);font-weight:700;font-size:15px}#after b{font-size:20px}
 #all button{display:block;width:100%;text-align:left;margin-bottom:6px;font-weight:500}#all button[aria-current]{border-color:var(--gold);color:var(--gold);font-weight:900}
 #dock{position:fixed;inset:auto 0 0;z-index:3;background:#04222c;border-top:2px solid #d9a566;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}#dock .w{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px}#dock button{min-height:58px;font-size:18px;padding-inline:4px}
+#ppt{position:relative;margin-top:8px;text-align:center;line-height:0}#ppt img{height:min(30vh,50vw);aspect-ratio:596/335;max-width:100%;border-radius:8px;background:#031a22;object-fit:contain}
+#ppt button{position:absolute;top:0;bottom:0;width:22%;border:0;background:none;color:#fff;font-size:34px;text-shadow:0 0 8px #000,0 0 3px #000;padding:0 6px;touch-action:manipulation}#pl{left:0;text-align:left}#pr{right:0;text-align:right}#ppt button:disabled{opacity:.15}
+#pc{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);background:#000a;color:#fff;font-size:13px;line-height:1;padding:5px 9px;border-radius:9px}#ppt[hidden],#pc:empty{display:none}
+@media(orientation:landscape){header .w{display:grid;grid-template-columns:1fr auto;column-gap:18px}header .w>*{grid-column:1}#ppt{grid-column:2!important;grid-row:1/9;margin:0}#ppt img{height:27vh}}
+.who{text-decoration:underline dotted 2px;text-underline-offset:6px;cursor:pointer}.who.on{color:var(--gold);text-decoration-style:solid}
 </style></head><body>
 <div id="gate" class="w" hidden style="padding-block:15vh"><h2>打不開司儀稿</h2><p id="bad" style="margin-top:12px"></p></div>
 <div id="app" hidden>
-<header><div class="w"><div class="top"><p id="clock"></p><p id="stat" role="status"></p></div><p id="now"></p><h1 id="title"></h1><p id="note"></p><div class="bar"><i id="bar"></i></div><p id="left"></p><p id="next"></p></div></header>
+<header><div class="w"><div class="top"><p id="clock"></p><p id="stat" role="status"></p></div><p id="now"></p><div id="ppt" hidden><img id="pi" alt="現在的 PPT"><button id="pl" aria-label="上一張 PPT">‹</button><button id="pr" aria-label="下一張 PPT">›</button><span id="pc"></span></div><h1 id="title"></h1><p id="note"></p><div class="bar"><i id="bar"></i></div><p id="left"></p><p id="next"></p></div></header>
 <div id="try" hidden><div class="w"><span>彩排用，當天自動消失。拉一拉看不同時間：<b id="tryt"></b></span><input id="slide" type="range" aria-label="試看時間"><button id="real">回到現在時間</button></div></div>
-<main class="w"><div class="tools"><div id="who" aria-label="我是誰"></div><div id="size"><button id="sm" aria-label="字變小">字−</button><button id="lg" aria-label="字變大">字＋</button></div></div>
+<main class="w"><div class="tools"><div id="who" aria-label="我是誰"></div><div id="size"><button id="pt" aria-pressed="true">PPT</button><button id="sm" aria-label="字變小">字−</button><button id="lg" aria-label="字變大">字＋</button></div></div>
 <div id="seg"></div><div id="after"></div>
 <details style="margin-top:18px"><summary>全部段落，點了直接跳過去</summary><div id="all"></div></details></main>
 <div id="dock"><div class="w"><button id="prev">上一段</button><button id="home" class="go"></button><button id="fwd">下一段</button></div></div>
@@ -46,14 +51,32 @@ function parse(s){const[say,...rest]=String(s||'').split(/(?=2027新版介紹順
   while(m=SP.exec(say)){put(say.slice(at,m.index));who=m[1];at=SP.lastIndex}put(say.slice(at));return{o,note:rest.join('')}}
 const mine=w=>!me||w.includes(me)
 // 括號裡的是動作提示，用藍色跟要念的字分開
-const words=t=>t.split(/([(（][^()（）]*[)）])/).filter(Boolean).map(x=>/^[(（]/.test(x)?mk('span',{className:'cueing',textContent:x}):x)
+const words=t=>t.split(/([(（][^()（）]*[)）])/).filter(Boolean).map(x=>/^[(（]/.test(x)?mk('span',{className:'cueing',textContent:x}):named(x)).flat()
+// PPT：每一段對到第幾張；念到誰（名字捲到眼前或點名字）就換那個人的投影片
+const PG={p6:1,p7:1,p8:1,d1:1,d2:1,d3:1,d4:[2,3],d5:4,d6:5,d7:[6,7],d8:[8,25],d9:26,d10:[27,28],d11:[29,30],d12:31,d13:[32,33],d14:[34,53],d15:54,d16:55,d17:56,d18:[57,58],d19:[59,60],d20:61,d21:[62,63],d22:64,d23:[65,67],d24:[68,69],d25:[70,71],d26:72,d27:73,d28:74,d29:[75,76],d30:[77,78],d31:[79,80],d32:[81,82],d33:[83,84],d34:[85,86],d35:87,d36:88,d37:[89,90],d38:[91,101],d39:102,d40:103,d41:104,d43:105,d44:106,d45:106,n1:107,n2:108,n3:109,n4:[110,125],n5:[126,127],n6:[128,129],n7:[130,136],m1:137,n9:[138,144],n11:145,n12:[146,147],m2:[148,149],n13:[150,151],n14:[152,153],n15:154}
+const NM={};[[9,'賴清德 蕭美琴 卓榮泰 韓國瑜 周弘憲 臺北市議會 Hiromu 森田 菅原 Youngjun Eve Sod-Ochir An@Tran Kenneth Ben@Carron Christer Ivan'],[35,'陳宣仲 徐肇良 林大為 簡詣勳 凃芳淳 鄭兆琦 何宇倫 劉翔舜 廖子萱 陳家慶 邱俊瑜 鄒安豪 魏子傑 王思凱 紀凱威 林文凱 鄭乃勻 吳家慶 胡襗洋'],[92,'蔡彤翼 范丞羽 李宣佑 張莉家 邱巧君 沈一仙 李宗諺 余為 王玉儀 張雅婷'],[111,'陳思妤 謝維晉 李欣蓉 朱峰正 施懿庭 周書聖 鄒禮安 邱昱豪 周呈毅 程漢倫 潘少琦 劉軒宏 黃采薇 張瑋倫 李姿穎'],[131,'秦志銘 莊子頤 吳帟憲 陳維毓 鍾季剛'],[136,'頒發參議會會務執行團隊證書'],[139,'陳麗如 胡築婷 卓幸平 劉奕滸 王思凱'],[144,'頒發OB聯誼會會務執行團隊證書']].forEach(([p,t])=>t.split(' ').forEach((x,j)=>NM[p+j]=x.replace('@',' ')))
+const url=p=>'s/'+p+'.webp?v=1',hold=[]
+let pg=[],pn=0,pid='',hit=0,show=mem.get('jci-mc-ppt')!=='0'
+function ppt(p){if(pg.includes(p))pn=p;$('ppt').hidden=!show||!pg.length;$('pt').setAttribute('aria-pressed',show);if(!pg.length)return
+  const u=url(pn);if($('pi').getAttribute('src')!==u)$('pi').src=u
+  const i=pg.indexOf(pn);$('pl').disabled=i<1;$('pr').disabled=i>=pg.length-1;$('pl').hidden=$('pr').hidden=pg.length<2;$('pc').textContent=pg.length>1?(i+1)+'／'+pg.length:''
+  document.querySelectorAll('.who').forEach(e=>e.classList.toggle('on',+e.dataset.p===pn))}
+function spy(){if(!pg.length)return;const h=document.querySelector('header').getBoundingClientRect().bottom,y=h+(innerHeight-h)*.4;let p=pg[0]
+  if(scrollY>8)document.querySelectorAll('.who').forEach(e=>{if(e.getBoundingClientRect().top<y)p=+e.dataset.p})
+  if(p!==hit){hit=p;ppt(p)}}
+addEventListener('scroll',spy,{passive:true})
+$('pl').onclick=()=>ppt(pn-1);$('pr').onclick=()=>ppt(pn+1);$('pt').onclick=()=>{show=!show;mem.set('jci-mc-ppt',show?1:0);ppt(pn)}
+function setPg(id){const r=[].concat(PG[id]||[]);pg=r.length?Array.from({length:(r[1]||r[0])-r[0]+1},(_,j)=>r[0]+j):[];if(id!==pid){pid=id;pn=hit=pg[0]||0}}
+// 先把全部投影片抓進手機，現場網路不穩也看得到
+function warm(p=1){if(p>154)return;const i=new Image();i.onload=i.onerror=()=>warm(p+1);i.src=url(p);hold.push(i)}
+const named=t=>{const ks=pg.filter(p=>NM[p]);if(!ks.length)return[t];return t.split(new RegExp('('+ks.map(p=>NM[p]).join('|')+')')).filter(Boolean).map(x=>{const p=ks.find(k=>NM[k]===x);return p?mk('span',{className:'who',textContent:x,onclick:()=>{ppt(p)}}):x}).map(e=>{if(e.className)e.dataset.p=ks.find(k=>NM[k]===e.textContent);return e})}
 function segs(){const by=Object.fromEntries(cues.map(c=>[c.id,c])),j=(a,k)=>a.map(c=>c&&c[k]).filter(Boolean).join('\n')
   const mix=(id,t,s,a)=>({id,t,s,script:j(a,'script'),warn:j(a,'mc'),edit:j(a,'edit'),stage:[j(a,'help'),j(a,'prop')].filter(Boolean).join('\n'),sound:j(a,'sound')})
   return[...cues.filter(c=>c.id[0]==='p'&&c.script).map(c=>mix(c.id,c.t.replace('OS','廣播：'),c.s,[c])),...its().filter(x=>x.id!=='open'&&x.id!=='end').map(x=>mix(x.id,x.t+(/致詞$/.test(x.t)&&x.n?'－'+x.n:''),x.s,[by[x.id],by[x.with]]))].sort((a,b)=>a.s-b.s)}
-function draw(l,k){const c=l[k],q=l[k+1],{o,note}=parse(c.script),f=(t,x)=>x?mk('details',{},mk('summary',{textContent:t}),mk('p',{textContent:x})):''
+function draw(l,k){const c=l[k],q=l[k+1];setPg(c.id);const{o,note}=parse(c.script),f=(t,x)=>x?mk('details',{},mk('summary',{textContent:t}),mk('p',{textContent:x})):''
   $('seg').replaceChildren(mk('h2',{textContent:hm(c.s)+' '+c.t}),c.warn?mk('p',{className:'warn',textContent:'待確認\n'+c.warn}):'',
     ...(o.length?o.map(x=>mk('div',{className:'ln'+(!x.who?' dim':mine(x.who)?' mine':' dim')},...(x.who?[mk('b',{textContent:x.who}),mk('br')]:[]),...words(x.t))):[mk('p',{className:'note',textContent:'這段還沒有司儀稿'})]),
-    note?mk('p',{className:'note',textContent:note}):'',c.edit?mk('p',{className:'note',textContent:'提醒：'+c.edit}):'',f('台上流程和支援夥伴',c.stage),f('音樂',c.sound))
+    note?mk('p',{className:'note',textContent:note}):'',c.edit?mk('p',{className:'note',textContent:'提醒：'+c.edit}):'',f('台上流程和支援夥伴',c.stage),f('音樂',c.sound));ppt(pn)
   const n=q&&parse(q.script).o.find(x=>x.who);$('after').hidden=!q;if(q)$('after').replaceChildren(mk('small',{textContent:'下一段'}),mk('b',{textContent:q.t}),mk('div',{textContent:n?n.who+'：'+n.t.slice(0,40)+(n.t.length>40?'…':''):'還沒有司儀稿'}))
   $('prev').disabled=k<1;$('fwd').disabled=!q
   $('all').replaceChildren(...l.map((x,j)=>{const w=[...new Set(parse(x.script).o.map(y=>y.who).filter(Boolean))].join('、'),b=mk('button',{textContent:hm(x.s)+' '+x.t+(w?'｜'+w:'｜沒有稿')+(x.warn?'｜待確認':''),onclick:()=>go(x.id)});if(j===k)b.setAttribute('aria-current','true');return b}))}
@@ -80,6 +103,6 @@ async function pull(){if(busy||document.hidden)return;busy=true
 if(code)try{const s=JSON.parse(mem.get('jci-mc-data')||'null');if(s)use({d:s.d,cues:s.cues,v:0,cv:0})}catch{}
 let wl;const awake=async()=>{try{if(!document.hidden)wl=await navigator.wakeLock.request('screen')}catch{}};awake();document.addEventListener('click',()=>{if(!wl||wl.released)awake()})
 document.addEventListener('visibilitychange',()=>{awake();pull()})
-pull();setInterval(pull,5000);setInterval(()=>{if(!$('app').hidden)tick()},1000)
+pull();setTimeout(warm,1500);setInterval(pull,5000);setInterval(()=>{if(!$('app').hidden)tick()},1000)
 }
 </script></body></html>
