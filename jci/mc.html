@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#04222c"><meta name="robots" content="noindex">
+<title>司儀專用稿</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"><link rel="stylesheet" href="style.css?v=23">
+<style>
+:root{--fs:26px}
+header{position:sticky;top:0;z-index:3;padding-block:10px 12px}
+#clock{margin:0;font-size:17px}#now{font-size:23px;line-height:1.3;padding:0;margin:0}#left,#next,#note,#sync,#title,#cd,.bar{display:none!important}
+#stat{font-size:15px;font-weight:700;color:var(--gold)}#stat.off{color:#ffb199}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+#who,#size{display:flex;gap:6px}#who button,#size button{flex:none;min-height:44px;padding:6px 11px}#size{margin-left:auto}#who button[aria-pressed=true]{background:var(--gold);color:#2b1700;border-color:var(--gold)}
+.tools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-block:12px}
+main{padding-block:0 calc(130px + env(safe-area-inset-bottom))}
+#seg h2{font-size:26px;margin-bottom:4px}
+.warn{background:#ff8a65;color:#2d0c00;border-radius:10px;padding:10px 14px;margin:10px 0;font-weight:700;white-space:pre-line}
+.ln{font-size:var(--fs);line-height:1.65;padding:12px 0;border-bottom:1px solid var(--line);white-space:pre-line;overflow-wrap:anywhere}
+.ln b{display:inline-block;font-size:16px;line-height:1;padding:6px 10px;border-radius:6px;margin-bottom:6px;background:var(--line);color:#fff}
+.ln.mine{font-weight:700}.ln.mine b{background:var(--gold);color:#2b1700}.ln.dim{color:var(--mute);font-size:calc(var(--fs)*.72);padding-block:8px}
+.cueing{color:#7fd3ff;font-weight:500;font-size:.8em}.note{color:var(--mute);font-size:17px;white-space:pre-line;padding:12px 0}
+details{border-bottom:1px solid var(--line)}summary{padding:14px 0;font-weight:700;cursor:pointer}details p{white-space:pre-line;padding-bottom:14px}
+#after{margin-top:22px;background:var(--soft);border-radius:12px;padding:14px;overflow-wrap:anywhere}#after small{display:block;color:var(--hot);font-weight:700;font-size:15px}#after b{font-size:20px}
+#all button{display:block;width:100%;text-align:left;margin-bottom:6px;font-weight:500}#all button[aria-current]{border-color:var(--gold);color:var(--gold);font-weight:900}
+#dock{position:fixed;inset:auto 0 0;z-index:3;background:#04222c;border-top:2px solid #d9a566;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}#dock .w{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px}#dock button{min-height:58px;font-size:18px;padding-inline:4px}
+</style></head><body>
+<div id="gate" class="w" hidden style="padding-block:15vh"><h2>打不開司儀稿</h2><p id="bad" style="margin-top:12px"></p></div>
+<div id="app" hidden>
+<header><div class="w"><div class="top"><p id="clock"></p><p id="stat" role="status"></p></div><p id="now"></p><h1 id="title"></h1><p id="note"></p><div class="bar"><i id="bar"></i></div><p id="left"></p><p id="next"></p></div></header>
+<div id="try" hidden><div class="w"><span>彩排用，當天自動消失。拉一拉看不同時間：<b id="tryt"></b></span><input id="slide" type="range" aria-label="試看時間"><button id="real">回到現在時間</button></div></div>
+<main class="w"><div class="tools"><div id="who" aria-label="我是誰"></div><div id="size"><button id="sm" aria-label="字變小">字−</button><button id="lg" aria-label="字變大">字＋</button></div></div>
+<div id="seg"></div><div id="after"></div>
+<details style="margin-top:18px"><summary>全部段落，點了直接跳過去</summary><div id="all"></div></details></main>
+<div id="dock"><div class="w"><button id="prev">上一段</button><button id="home" class="go"></button><button id="fwd">下一段</button></div></div>
+</div>
+<script src="i18n.js?v=23"></script><script src="core.js?v=23"></script>
+<script>
+{
+canPreview=true
+const code=(location.hash.match(/^#see-([a-z0-9]+)$/)||[])[1]||mem.get('jci-mc')||''
+const P=['Gary','Ada','Shelby','漢倫'],SP=/(Ada[／/]Gary|Gary|Ada|Shelby|漢倫)\s*[:：]/g
+let cues=[],v=0,cv=0,me=mem.get('jci-mc-me')||'',fs=+mem.get('jci-mc-fs')||26,sel=null,live='',busy=false,key='',start=true
+const size=()=>document.documentElement.style.setProperty('--fs',fs+'px');size()
+$('sm').onclick=()=>{fs=Math.max(18,fs-3);mem.set('jci-mc-fs',fs);size()};$('lg').onclick=()=>{fs=Math.min(50,fs+3);mem.set('jci-mc-fs',fs);size()}
+// 把「Gary：…Ada：…」拆成一人一塊；介紹順序那幾行是備註，不是要念的
+function parse(s){const[say,...rest]=String(s||'').split(/(?=2027新版介紹順序)/),o=[];let at=0,who='',m;SP.lastIndex=0
+  const put=t=>{t=t.trim();if(t||who)o.push({who,t})}
+  while(m=SP.exec(say)){put(say.slice(at,m.index));who=m[1];at=SP.lastIndex}put(say.slice(at));return{o,note:rest.join('')}}
+const mine=w=>!me||w.includes(me)
+// 括號裡的是動作提示，用藍色跟要念的字分開
+const words=t=>t.split(/([(（][^()（）]*[)）])/).filter(Boolean).map(x=>/^[(（]/.test(x)?mk('span',{className:'cueing',textContent:x}):x)
+function segs(){const by=Object.fromEntries(cues.map(c=>[c.id,c])),j=(a,k)=>a.map(c=>c&&c[k]).filter(Boolean).join('\n')
+  const mix=(id,t,s,a)=>({id,t,s,script:j(a,'script'),warn:j(a,'mc'),edit:j(a,'edit'),stage:[j(a,'help'),j(a,'prop')].filter(Boolean).join('\n'),sound:j(a,'sound')})
+  return[...cues.filter(c=>c.id[0]==='p'&&c.script).map(c=>mix(c.id,c.t.replace('OS','廣播：'),c.s,[c])),...its().filter(x=>x.id!=='open'&&x.id!=='end').map(x=>mix(x.id,x.t+(/致詞$/.test(x.t)&&x.n?'－'+x.n:''),x.s,[by[x.id],by[x.with]]))].sort((a,b)=>a.s-b.s)}
+function draw(l,k){const c=l[k],q=l[k+1],{o,note}=parse(c.script),f=(t,x)=>x?mk('details',{},mk('summary',{textContent:t}),mk('p',{textContent:x})):''
+  $('seg').replaceChildren(mk('h2',{textContent:hm(c.s)+' '+c.t}),c.warn?mk('p',{className:'warn',textContent:'待確認\n'+c.warn}):'',
+    ...(o.length?o.map(x=>mk('div',{className:'ln'+(!x.who?' dim':mine(x.who)?' mine':' dim')},...(x.who?[mk('b',{textContent:x.who}),mk('br')]:[]),...words(x.t))):[mk('p',{className:'note',textContent:'這段還沒有司儀稿'})]),
+    note?mk('p',{className:'note',textContent:note}):'',c.edit?mk('p',{className:'note',textContent:'提醒：'+c.edit}):'',f('台上流程和支援夥伴',c.stage),f('音樂',c.sound))
+  const n=q&&parse(q.script).o.find(x=>x.who);$('after').hidden=!q;if(q)$('after').replaceChildren(mk('small',{textContent:'下一段'}),mk('b',{textContent:q.t}),mk('div',{textContent:n?n.who+'：'+n.t.slice(0,40)+(n.t.length>40?'…':''):'還沒有司儀稿'}))
+  $('prev').disabled=k<1;$('fwd').disabled=!q
+  $('all').replaceChildren(...l.map((x,j)=>{const w=[...new Set(parse(x.script).o.map(y=>y.who).filter(Boolean))].join('、'),b=mk('button',{textContent:hm(x.s)+' '+x.t+(w?'｜'+w:'｜沒有稿')+(x.warn?'｜待確認':''),onclick:()=>go(x.id)});if(j===k)b.setAttribute('aria-current','true');return b}))}
+function go(id){sel=id===live?null:id;tick();scrollTo(0,0)}
+window.onTick=(a,i,n,away)=>{const l=segs();if(!l.length)return
+  let k=-1;if(!away)l.forEach((x,j)=>{if(x.s<=n)k=j});const was=live;live=(l[k]||l[0]).id
+  if(sel===live)sel=null
+  const s=Math.max(0,l.findIndex(x=>x.id===(sel||live)))
+  $('now').hidden=false;$('now').textContent=sel?'現場：'+l[Math.max(k,0)].t:k<0?'還沒開始':l[k].t
+  $('home').textContent=sel?'回到現場':'跟著現場';$('home').disabled=!sel
+  const nk=JSON.stringify([s,cv,me,sel,l.map(x=>[x.id,sel||away||x.id===live?0:0])]);if(nk===key)return;key=nk;draw(l,s);if(!start&&!sel&&was!==live)scrollTo(0,0);start=false}
+const step=d=>{const l=segs(),k=l.findIndex(x=>x.id===(sel||live)),q=l[k+d];if(q)go(q.id)}
+$('prev').onclick=()=>step(-1);$('fwd').onclick=()=>step(1);$('home').onclick=()=>{sel=null;tick();scrollTo(0,0)}
+const who=()=>$('who').replaceChildren(...['',...P].map(x=>{const b=mk('button',{textContent:x||'全部',onclick:()=>{me=x;mem.set('jci-mc-me',x);who();tick()}});b.setAttribute('aria-pressed',me===x);return b}));who()
+const stat=(t,off)=>{$('stat').textContent=t;$('stat').className=off?'off':''}
+function use(r){if(r.d)ev=r.d;if(r.cues)cues=r.cues;v=r.v;cv=r.cv;key='';$('gate').hidden=true;$('app').hidden=false}
+async function pull(){if(busy||document.hidden)return;busy=true
+  try{const r=await rpc('crew_load',{code,p_v:v,p_cv:cv})
+    if(!r.ok){$('app').hidden=true;$('gate').hidden=false;$('bad').textContent='連結不完整，請重新點群組裡的司儀連結，或重新掃 QR Code。';return}
+    skew=r.now-Date.now();if(r.d||r.cues||!cues.length){use(r);mem.set('jci-mc-data',JSON.stringify({d:ev,cues}));mem.set('jci-mc',code)}stat('同步中')
+  }catch{if(cues.length)stat('沒網路，請自己按下一段',true);else{$('gate').hidden=false;$('bad').textContent='網路不穩，正在重試…'}}
+  finally{busy=false;if(cues.length)tick()}}
+// 上次抓到的稿子存在手機裡，後台連不上時還是看得到稿
+if(code)try{const s=JSON.parse(mem.get('jci-mc-data')||'null');if(s)use({d:s.d,cues:s.cues,v:0,cv:0})}catch{}
+let wl;const awake=async()=>{try{if(!document.hidden)wl=await navigator.wakeLock.request('screen')}catch{}};awake();document.addEventListener('click',()=>{if(!wl||wl.released)awake()})
+document.addEventListener('visibilitychange',()=>{awake();pull()})
+pull();setInterval(pull,5000);setInterval(()=>{if(!$('app').hidden)tick()},1000)
+}
+</script></body></html>
