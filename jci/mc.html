@@ -28,16 +28,18 @@ details{border-bottom:1px solid var(--line)}summary{padding:14px 0;font-weight:7
 .who{text-decoration:underline dotted 2px;text-underline-offset:6px;cursor:pointer}.who.on{color:var(--gold);text-decoration-style:solid}
 /* 手卡版：一次一張手卡，旁邊是那張手卡的 PPT */
 #deck{display:none}#app[hidden]~#deck{display:none!important}body.card{overflow:hidden}body.card #app>header,body.card #app>main,body.card #dock,body.card #try{display:none}
-body.card #deck{position:fixed;inset:0;display:grid;gap:8px;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));background:#04222c;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"a" "b" "c" "d"}
+body.card #deck{position:fixed;inset:0;display:grid;gap:8px;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));background:#04222c;grid-template:auto auto minmax(0,var(--c,1.15fr)) minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"a" "b" "c" "e" "d"}
 #da{grid-area:a;display:flex;align-items:center;gap:10px;font-size:15px;min-width:0}#da b{color:var(--gold);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#da button{min-height:40px;padding:4px 12px;font-size:15px;flex:none}#ds.off{color:#ffb199;font-weight:700}
-#db{grid-area:b;position:relative;text-align:center;line-height:0;min-height:0}#db img{height:min(27vh,52vw);max-width:100%;aspect-ratio:596/335;border-radius:8px;object-fit:contain;background:#031a22}#db span{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);background:#000a;color:#fff;font-size:13px;line-height:1;padding:5px 9px;border-radius:9px}#db span:empty{display:none}
-#dc{grid-area:c;background:#fffdf6;color:#1b1712;border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-#dt{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;background:#efe4cb;font-size:16px;font-weight:700}#dt span{flex:none;font-weight:500}
+#db{grid-area:b;position:relative;text-align:center;line-height:0;min-height:0}#db img{height:min(16vh,52vw);max-width:100%;aspect-ratio:596/335;border-radius:8px;object-fit:contain;background:#031a22}#db span{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);background:#000a;color:#fff;font-size:13px;line-height:1;padding:5px 9px;border-radius:9px}#db span:empty{display:none}
+#de{grid-area:e;border:3px solid #7b8f94;cursor:pointer}#de #et{background:#cfdadc}#de[hidden]{display:none}#dc{grid-area:c;border:3px solid var(--gold)}#dc,#de{background:#fffdf6;color:#1b1712;border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#dt,#et{display:flex;justify-content:space-between;gap:10px;padding:6px 12px;background:#efe4cb;font-size:15px;font-weight:700}#dt span,#et span{flex:none;font-weight:500}
 #dw{background:#ffd9c7;color:#6d1f00;font-size:14px;font-weight:700;line-height:1.4;padding:7px 14px;white-space:pre-line}#dw:empty{display:none}
-#dx{flex:1;min-height:0;overflow:auto;padding:10px 16px;line-height:1.45;font-weight:700;overflow-wrap:anywhere}#dx div{white-space:pre-line;margin-bottom:.4em}#dx b{display:inline-block;font-size:max(15px,.5em);line-height:1;padding:.35em .6em;border-radius:6px;background:#0f5563;color:#fff;margin-bottom:.25em}#dx .dim{color:#8b8272}#dx .dim b{background:#a59c8a}#dx .cueing{color:#0a6aa1;font-size:.7em}
+#dx,#ex{flex:1;min-height:0;overflow:auto;padding:8px 14px;line-height:1.45;font-weight:700;overflow-wrap:anywhere}#dx div,#ex div{white-space:pre-line;margin-bottom:.4em}#dx b,#ex b{display:inline-block;font-size:max(15px,.5em);line-height:1;padding:.35em .6em;border-radius:6px;background:#0f5563;color:#fff;margin-bottom:.25em}#dx .dim,#ex .dim{color:#8b8272}#dx .dim b,#ex .dim b{background:#a59c8a}#dx .cueing,#ex .cueing{color:#0a6aa1;font-size:.7em}
 #dn{border-top:2px dashed #cdbf9f;padding:8px 14px;font-size:16px;line-height:1.4;color:#5c5140;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:none}
 #dd{grid-area:d;display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px}#dd button{min-height:60px;font-size:18px;padding-inline:4px;touch-action:manipulation}#dl.hot{background:#ff8a65;color:#2d0c00;border-color:#ff8a65;font-weight:900}
-@media(orientation:landscape){body.card #deck{grid-template:auto minmax(0,1fr) auto/minmax(0,42fr) minmax(0,58fr);grid-template-areas:"a c" "b c" "d c"}#db{display:flex;align-items:center;justify-content:center}#db img{height:auto;width:100%;max-height:100%}#dd button{min-height:54px;font-size:16px}}
+@media(orientation:landscape){body.card #deck{grid-template:auto minmax(0,var(--c,1fr)) minmax(0,1fr) auto/minmax(0,34fr) minmax(0,66fr);grid-template-areas:"a c" "b c" "b e" "d e"}#db{display:flex;align-items:center;justify-content:center}#db img{height:auto;width:100%;max-height:100%}#dd button{min-height:54px;font-size:16px}}
+@media(orientation:landscape) and (max-height:520px){body.card #deck{grid-template:auto minmax(0,1fr) auto/minmax(0,1.15fr) minmax(0,1fr)!important;grid-template-areas:"a a" "c e" "d d"!important;gap:6px}#db{display:none!important}#dd button{min-height:44px}#da button{min-height:32px}#dw{-webkit-line-clamp:1;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}#dw:empty{display:none}}
+@media(max-height:720px) and (orientation:portrait){#db img{height:12vh}#dd button{min-height:50px}#dw{padding:4px 12px;font-size:13px}}
 </style></head><body>
 <div id="gate" class="w" hidden style="padding-block:15vh"><h2>打不開司儀稿</h2><p id="bad" style="margin-top:12px"></p></div>
 <div id="app" hidden>
@@ -50,7 +52,8 @@ body.card #deck{position:fixed;inset:0;display:grid;gap:8px;padding:calc(8px + e
 </div>
 <div id="deck"><div id="da"><span id="dk"></span><b id="dh"></b><span id="ds"></span><button id="dv">捲動版</button></div>
 <div id="db"><img id="di" alt="這張手卡的 PPT"><span id="dp"></span></div>
-<div id="dc"><div id="dt"><div id="dm"></div><span id="dq"></span></div><div id="dw"></div><div id="dx"></div><div id="dn"></div></div>
+<div id="dc"><div id="dt"><div id="dm"></div><span id="dq"></span></div><div id="dw"></div><div id="dx"></div></div>
+<div id="de"><div id="et"><div id="em"></div><span id="eq"></span></div><div id="ex"></div></div>
 <div id="dd"><button id="dz">上一張</button><button id="dl">現場</button><button id="df" class="go">下一張</button></div></div>
 <script src="i18n.js?v=23"></script><script src="core.js?v=23"></script>
 <script>
@@ -87,7 +90,7 @@ function setPg(id){const r=[].concat(PG[id]||[]);pg=r.length?Array.from({length:
 function warm(p=1){if(p>154)return;const i=new Image();i.onload=i.onerror=()=>warm(p+1);i.src=url(p);hold.push(i)}
 const named=t=>{const ks=pg.filter(p=>NM[p]);if(!ks.length)return[t];return t.split(new RegExp('('+ks.map(p=>NM[p]).join('|')+')')).filter(Boolean).map(x=>{const p=ks.find(k=>NM[k]===x);return p?mk('span',{className:'who',textContent:x,onclick:()=>{ppt(p)}}):x}).map(e=>{if(e.className)e.dataset.p=ks.find(k=>NM[k]===e.textContent);return e})}
 // 手卡版：一位貴賓一張卡，短的對話併成同一張，長的自動縮字，不切斷段落
-let deck=location.search.includes('card')||mem.get('jci-mc-deck')==='1',ci=0,cid='',cs=[],cnext='',cw=''
+let deck=location.search.includes('card')||mem.get('jci-mc-deck')==='1',ci=0,cid='',cs=[],cnext=null,cw=''
 const pof=t=>pg.find(p=>NM[p]&&t.includes(NM[p]))
 // 太長就在句尾分成下一張，句子本身不切開
 const chop=(t,max)=>{if(t.length<=max)return[t];const o=[''];t.split(/(?<=[。！？!?\n]|\. )/).forEach(x=>{if(o[o.length-1]&&(o[o.length-1]+x).trim().length>max)o.push('');o[o.length-1]+=x});return o.map(x=>x.trim()).filter(Boolean)}
@@ -97,18 +100,24 @@ function cards(id,script){const u=[];parse(script).o.forEach(b=>b.t.split(/\n\s*
   const out=[];let n=0;u.forEach(x=>{const last=out[out.length-1];if(last&&!x.p&&!last.p&&n+wt(x)<=125){last.l.push(x);n+=wt(x)}else{out.push({l:[x],p:x.p});n=wt(x)}})
   if(!out.length)out.push({l:[{who:'',t:'（這段還沒有司儀稿）'}]})
   const has=out.some(c=>c.p);let p=pg[0];out.forEach((c,i)=>{p=c.p||(!has&&i&&pg.length===2?pg[1]:p);c.pg=p});return out}
-function fit(){const x=$('dx');let f=Math.min(54,innerWidth*.11);x.style.fontSize=f+'px';while(f>18&&x.scrollHeight>x.clientHeight+1){f-=1.5;x.style.fontSize=f+'px'}x.scrollTop=0}
-function card(){if(!deck||!cs.length)return;const c=cs[ci],n=cs[ci+1],first=l=>{const x=l.find(y=>y.who)||l[0];return(x.who?x.who+'：':'')+x.t.replace(/[(（][^()（）]*[)）]/g,'').trim().split('\n')[0]}
-  $('dq').textContent=(ci+1)+'／'+cs.length;$('dw').textContent=cw&&(!ci||c.l.some(x=>/＿|__|議長/.test(x.t)))?'待確認：'+cw:'';let w='';$('dx').replaceChildren(...c.l.map(x=>{const e=mk('div',{className:mine(x.who)||!x.who?'':'dim'},...(x.who&&x.who!==w?[mk('b',{textContent:x.who}),mk('br')]:[]),...x.t.split(/([(（][^()（）]*[)）])/).filter(Boolean).map(y=>/^[(（]/.test(y)?mk('span',{className:'cueing',textContent:y}):y));w=x.who;return e}))
-  $('dn').textContent=n?'下一張 '+first(n.l):cnext;$('di').dataset.p=c.pg||'';slide(c.pg);fit()}
+const fit1=x=>{let f=Math.min(40,innerWidth*.085);x.style.fontSize=f+'px';while(f>14&&x.scrollHeight>x.clientHeight+1){f-=1.5;x.style.fontSize=f+'px'}x.scrollTop=0;return f}
+// 現在這張太長時，把下一張的位置讓一些給它
+const fit=()=>{for(const c of['','1.7fr','2.6fr','4fr']){c?$('deck').style.setProperty('--c',c):$('deck').style.removeProperty('--c');if(fit1($('dx'))>=21||$('de').hidden)break}if(!$('de').hidden)fit1($('ex'))}
+// 兩張一起看：上面是現在這張，下面是下一張（這段念完就接下一段的第一張）
+const fill=(x,c)=>{let w='';x.replaceChildren(...c.l.map(x=>{const e=mk('div',{className:mine(x.who)||!x.who?'':'dim'},...(x.who&&x.who!==w?[mk('b',{textContent:x.who}),mk('br')]:[]),...x.t.split(/([(（][^()（）]*[)）])/).filter(Boolean).map(y=>/^[(（]/.test(y)?mk('span',{className:'cueing',textContent:y}):y));w=x.who;return e}))}
+function card(){if(!deck||!cs.length)return;const c=cs[ci],n=cs[ci+1]||(cnext&&cnext.c)
+  $('dq').textContent=(ci+1)+'／'+cs.length;$('dw').textContent=cw&&(!ci||c.l.some(x=>/＿|__|議長/.test(x.t)))?'待確認：'+cw:'';fill($('dx'),c)
+  $('de').hidden=!n;if(n){fill($('ex'),n);$('em').textContent='下一張　'+(cs[ci+1]?'':cnext.t);$('eq').textContent=cs[ci+1]?(ci+2)+'／'+cs.length:''}
+  $('di').dataset.p=c.pg||'';slide(c.pg);fit()}
+const peek=q=>{const k=[pg,pn,pid,hit];setPg(q.id);const c=cards(q.id,q.script)[0];[pg,pn,pid,hit]=k;return c}
 function slide(p){$('db').hidden=!p;if(!p)return;if($('di').getAttribute('src')!==url(p))$('di').src=url(p);$('di').dataset.p=p;$('dp').textContent=pg.length>1?'PPT '+(pg.indexOf(p)+1)+'／'+pg.length:''}
 function deal(c,q){const back=c.id!==cid&&ci===-1;setPg(c.id);cs=cards(c.id,c.script)
   if(c.id!==cid){ci=back?cs.length-1:0;cid=c.id}ci=Math.max(0,Math.min(ci,cs.length-1))
   $('dm').textContent=hm(c.s)+' '+c.t;cw=c.warn
-  cnext=q?'下一段 '+q.t:'最後一張';card()}
+  cnext=q?{t:hm(q.s)+' '+q.t,c:peek(q)}:null;card()}
 const flip=d=>{if(cs[ci+d]){ci+=d;return card()}const l=segs(),k=l.findIndex(x=>x.id===cid),q=l[k+d];if(q){ci=d<0?-1:0;sel=q.id===live?null:q.id;tick()}}
 const mode=on=>{deck=on;mem.set('jci-mc-deck',on?1:0);document.body.classList.toggle('card',on);key='';tick();scrollTo(0,0)}
-$('cv').onclick=()=>mode(true);$('dv').onclick=()=>mode(false);$('df').onclick=()=>flip(1);$('dz').onclick=()=>flip(-1)
+$('cv').onclick=()=>mode(true);$('dv').onclick=()=>mode(false);$('df').onclick=()=>flip(1);$('dz').onclick=()=>flip(-1);$('de').onclick=()=>flip(1)
 $('dl').onclick=()=>{sel=null;cid='';ci=0;key='';tick()}
 $('di').onclick=()=>{const p=+$('di').dataset.p,i=pg.indexOf(p);if(pg.length>1)slide(pg[(i+1)%pg.length])}
 // 滑動、鍵盤、藍牙簡報筆都能換張
