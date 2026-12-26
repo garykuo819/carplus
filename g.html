@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>開啟中</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:20px;text-align:center;padding:24px;font:18px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#1c2a44;background:#f6f7fa}a{display:none;background:#1c2a44;color:#fff;text-decoration:none;padding:14px 28px;border-radius:10px;font-weight:700}</style></head>
+<body><div id="m">開啟中…</div><a id="a">沒有自動開啟，請按這裡</a>
+<script>
+const m=document.getElementById('m'),a=document.getElementById('a'),k=decodeURIComponent(location.search.slice(1).split('&')[0]).replace(/=$/,'')
+async function run(n){try{
+const r=await fetch('https://grrtvinomnislwuzjqgg.supabase.co/rest/v1/rpc/go',{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_THgtT6gGfhAvUUrl43orwQ_RzoKIzXD'},body:JSON.stringify({k})})
+if(!r.ok)throw 0
+const u=await r.json();if(!u||!/^https:\/\//.test(u)){m.textContent='找不到這個連結，請確認網址有沒有貼完整';return}
+a.href=u;a.style.display='block';if(u.includes('format=pdf'))m.textContent='最新 PDF 下載中，完成後到「下載」打開'
+location.replace(u)
+}catch(e){if(n<4)setTimeout(()=>run(n+1),1500);else m.textContent='網路不穩，請重新整理'}}
+run(0)
+</script></body></html>
