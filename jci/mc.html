@@ -117,7 +117,7 @@ addEventListener('keydown',e=>{if(!deck)return;const d={ArrowRight:1,ArrowDown:1
 addEventListener('resize',()=>{if(deck&&cs.length)fit()});document.body.classList.toggle('card',deck);document.fonts&&document.fonts.ready.then(()=>{if(deck&&cs.length)fit()})
 function segs(){const by=Object.fromEntries(cues.map(c=>[c.id,c])),j=(a,k)=>a.map(c=>c&&c[k]).filter(Boolean).join('\n')
   const mix=(id,t,s,a)=>({id,t,s,script:j(a,'script'),warn:j(a,'mc'),edit:j(a,'edit'),stage:[j(a,'help'),j(a,'prop')].filter(Boolean).join('\n'),sound:j(a,'sound')})
-  return[...cues.filter(c=>c.id[0]==='p'&&c.script).map(c=>mix(c.id,c.t.replace('OS','廣播：'),c.s,[c])),...its().filter(x=>x.id!=='open'&&x.id!=='end').map(x=>mix(x.id,x.t+(/致詞$/.test(x.t)&&x.n?'－'+x.n:''),x.s,[by[x.id],by[x.with]]))].sort((a,b)=>a.s-b.s)}
+  return[...cues.filter(c=>c.id[0]==='p'&&/^OS/.test(c.t)&&c.script).map(c=>mix(c.id,c.t.replace('OS','廣播：'),c.s,[c])),...its().filter(x=>x.id!=='open'&&x.id!=='end').map(x=>mix(x.id,x.t+(/致詞$/.test(x.t)&&x.n?'－'+x.n:''),x.s,[by[x.id],by[x.with]]))].sort((a,b)=>a.s-b.s)}
 function draw(l,k){const c=l[k],q=l[k+1];setPg(c.id);const{o,note}=parse(c.script),f=(t,x)=>x?mk('details',{},mk('summary',{textContent:t}),mk('p',{textContent:x})):''
   $('seg').replaceChildren(mk('h2',{textContent:hm(c.s)+' '+c.t}),c.warn?mk('p',{className:'warn',textContent:'待確認\n'+c.warn}):'',
     ...(o.length?o.map(x=>mk('div',{className:'ln'+(!x.who?' dim':mine(x.who)?' mine':' dim')},...(x.who?[mk('b',{textContent:x.who}),mk('br')]:[]),...words(x.t))):[mk('p',{className:'note',textContent:'這段還沒有司儀稿'})]),
