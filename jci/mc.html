@@ -40,6 +40,9 @@ body.card #deck{position:fixed;inset:0;display:grid;gap:8px;padding:calc(8px + e
 @media(orientation:landscape){body.card #deck{grid-template:auto minmax(0,var(--c,1fr)) minmax(0,1fr) auto/minmax(0,34fr) minmax(0,66fr);grid-template-areas:"a c" "b c" "b e" "d e"}#db{display:flex;align-items:center;justify-content:center}#db img{height:auto;width:100%;max-height:100%}#dd button{min-height:54px;font-size:16px}}
 @media(orientation:landscape) and (max-height:520px){body.card #deck{grid-template:auto minmax(0,1fr) auto/minmax(0,1.15fr) minmax(0,1fr)!important;grid-template-areas:"a a" "c e" "d d"!important;gap:6px}#db{display:none!important}#dd button{min-height:44px}#da button{min-height:32px}#dw{-webkit-line-clamp:1;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}#dw:empty{display:none}}
 @media(max-height:720px) and (orientation:portrait){#db img{height:12vh}#dd button{min-height:50px}#dw{padding:4px 12px;font-size:13px}}
+body.card #db{display:flex;gap:8px;align-items:center;justify-content:center}#db[hidden]{display:none!important}.pp[hidden]{display:none}.pp{position:relative;flex:none;width:min(calc(50% - 4px),29vh)}#db .pp img{display:block;width:100%;height:auto;max-height:none;border:3px solid #f0c98c;box-sizing:border-box}#db #dk2 img{border-color:#7f9599}
+@media(max-height:720px) and (orientation:portrait){#db .pp{width:min(calc(50% - 4px),23vh)}}
+@media(orientation:landscape){body.card #db{flex-direction:column}#db .pp{width:min(100%,62vh)}}
 </style></head><body>
 <div id="gate" class="w" hidden style="padding-block:15vh"><h2>打不開司儀稿</h2><p id="bad" style="margin-top:12px"></p></div>
 <div id="app" hidden>
@@ -51,7 +54,7 @@ body.card #deck{position:fixed;inset:0;display:grid;gap:8px;padding:calc(8px + e
 <div id="dock"><div class="w"><button id="prev">上一段</button><button id="home" class="go"></button><button id="fwd">下一段</button></div></div>
 </div>
 <div id="deck"><div id="da"><span id="dk"></span><b id="dh"></b><span id="ds"></span><button id="dv">捲動版</button></div>
-<div id="db"><img id="di" alt="這張手卡的 PPT"><span id="dp"></span></div>
+<div id="db"><div class="pp"><img id="di" alt="這張手卡的 PPT"><span id="dp"></span></div><div class="pp" id="dk2"><img id="dj" alt="接著的 PPT"><span id="do"></span></div></div>
 <div id="dc"><div id="dt"><div id="dm"></div><span id="dq"></span></div><div id="dw"></div><div id="dx"></div></div>
 <div id="de"><div id="et"><div id="em"></div><span id="eq"></span></div><div id="ex"></div></div>
 <div id="dd"><button id="dz">上兩張</button><button id="dl">現場</button><button id="df" class="go">下兩張</button></div></div>
@@ -74,7 +77,7 @@ const words=t=>t.split(/([(（][^()（）]*[)）])/).filter(Boolean).map(x=>/^[(
 // PPT：每一段對到第幾張；念到誰（名字捲到眼前或點名字）就換那個人的投影片
 const PG={p6:1,p7:1,p8:1,d1:1,d2:1,d3:1,d4:[2,3],d5:4,d6:5,d7:[6,7],d8:[8,25],d9:26,d10:[27,28],d11:[29,30],d12:31,d13:[32,33],d14:[34,53],d15:54,d16:55,d17:56,d18:[57,58],d19:[59,60],d20:61,d21:[62,63],d22:64,d23:[65,67],d24:[68,69],d25:[70,71],d26:72,d27:73,d28:74,d29:[75,76],d30:[77,78],d31:[79,80],d32:[81,82],d33:[83,84],d34:[85,86],d35:87,d36:88,d37:[89,90],d38:[91,101],d39:102,d40:103,d41:104,d43:105,d44:106,d45:106,n1:107,n2:108,n3:109,n4:[110,125],n5:[126,127],n6:[128,129],n7:[130,136],m1:137,n9:[138,144],n11:145,n12:[146,147],m2:[148,149],n13:[150,151],n14:[152,153],n15:154}
 const NM={};[[30,'鄭婕'],[33,'李國弘'],[58,'王崇斌'],[60,'鄭婕'],[63,'林芳議'],[67,'賴正庸'],[69,'賴正庸'],[71,'劉旭騰'],[76,'劉旭騰'],[80,'賴正蕙'],[82,'賴正蕙'],[86,'楊孝宜'],[90,'楊孝宜'],[28,'胡襗洋'],[9,'賴清德 蕭美琴 卓榮泰 韓國瑜 周弘憲 臺北市議會 Hiromu 森田 菅原 Youngjun Eve Sod-Ochir An@Tran Kenneth Ben@Carron Christer Ivan'],[35,'陳宣仲 徐肇良 林大為 簡詣勳 凃芳淳 鄭兆琦 何宇倫 劉翔舜 廖子萱 陳家慶 邱俊瑜 鄒安豪 魏子傑 王思凱 紀凱威 林文凱 鄭乃勻 吳家慶 胡襗洋'],[92,'蔡彤翼 范丞羽 李宣佑 張莉家 邱巧君 沈一仙 李宗諺 余為 王玉儀 張雅婷'],[111,'陳思妤 謝維晉 李欣蓉 朱峰正 施懿庭 周書聖 鄒禮安 邱昱豪 周呈毅 程漢倫 潘少琦 劉軒宏 黃采薇 張瑋倫 李姿穎'],[131,'秦志銘 莊子頤 吳帟憲 陳維毓 鍾季剛'],[136,'頒發參議會會務執行團隊證書'],[139,'陳麗如 胡築婷 卓幸平 劉奕滸 王思凱'],[144,'頒發OB聯誼會會務執行團隊證書']].forEach(([p,t])=>t.split(' ').forEach((x,j)=>NM[p+j]=x.replace('@',' ')))
-const url=p=>'s/'+p+'.webp?v=1',hold=[]
+const url=p=>'s/'+p+'.webp?v=2',hold=[]
 let pg=[],pn=0,pid='',hit=0,show=mem.get('jci-mc-ppt')!=='0'
 function ppt(p){if(pg.includes(p))pn=p;$('ppt').hidden=!show||!pg.length;$('pt').setAttribute('aria-pressed',show);if(!pg.length)return
   const u=url(pn);if($('pi').getAttribute('src')!==u)$('pi').src=u
@@ -108,9 +111,12 @@ const fill=(x,c)=>{let w='';x.replaceChildren(...c.l.map(x=>{const e=mk('div',{c
 function card(){if(!deck||!cs.length)return;const c=cs[ci],n=cs[ci+1]||(cnext&&cnext.c)
   $('dq').textContent=(ci+1)+'／'+cs.length;const ask=x=>x&&x.l.some(y=>/＿|__|議長/.test(y.t)),W=cw&&(!ci||ask(c)||ask(cs[ci+1]))?cw:!cs[ci+1]&&cnext&&cnext.w;$('dw').textContent=W?'待確認：'+W:'';fill($('dx'),c)
   $('de').hidden=!n;if(n){fill($('ex'),n);$('em').textContent=cs[ci+1]?'接著念':'接著：'+cnext.t;$('eq').textContent=cs[ci+1]?(ci+2)+'／'+cs.length:''}
-  $('di').dataset.p=c.pg||'';slide(c.pg);fit()}
+  $('di').dataset.p=c.pg||'';slide(c.pg);
+  // 第二張 PPT：下面那張手卡的投影片；兩張手卡同一頁時，給簡報的下一頁
+  const x=n&&n.pg&&n.pg!==c.pg?n.pg:c.pg&&c.pg<154?c.pg+1:0;$('dk2').hidden=!x;if(x){$('do').textContent='接著';if($('dj').getAttribute('src')!==url(x))$('dj').src=url(x);$('dj').onclick=()=>flip2(1)}
+  fit()}
 const peek=q=>{const k=[pg,pn,pid,hit];setPg(q.id);const c=cards(q.id,q.script)[0];[pg,pn,pid,hit]=k;return c}
-function slide(p){$('db').hidden=!p;if(!p)return;if($('di').getAttribute('src')!==url(p))$('di').src=url(p);$('di').dataset.p=p;$('dp').textContent=pg.length>1?'PPT '+(pg.indexOf(p)+1)+'／'+pg.length:''}
+function slide(p){$('db').hidden=!p;if(!p)return;if($('di').getAttribute('src')!==url(p))$('di').src=url(p);$('di').dataset.p=p;$('dp').textContent=pg.length>1?'現在 '+(pg.indexOf(p)+1)+'／'+pg.length:'現在'}
 function deal(c,q){const back=c.id!==cid&&ci===-1;setPg(c.id);cs=cards(c.id,c.script)
   if(c.id!==cid){ci=back?cs.length-1:0;cid=c.id}ci=Math.max(0,Math.min(ci,cs.length-1))
   $('dm').textContent=hm(c.s)+' '+c.t;cw=c.warn
